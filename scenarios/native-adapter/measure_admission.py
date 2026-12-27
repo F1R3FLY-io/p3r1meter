@@ -11,7 +11,7 @@ CASES={
     'invalid':[(0,1,'foreign','INVALID_GRANT_INERT'),(0,1,'wrong-job','INVALID_GRANT_INERT'),(0,0,None,'REFUSED_RETAINED'),
                (1,1,'stale','INVALID_GRANT_INERT'),(1,1,'wrong-snapshot','INVALID_GRANT_INERT'),(1,2,None,'INVALID_GRANT_INERT'),(1,0,None,'REFUSED_RETAINED'),(2,1,None,'FIT_CHECKED')],
     'exhausted':[(0,0,None,'REFUSED_RETAINED'),(1,0,None,'REFUSED_RETAINED'),(2,0,None,'REFUSED_RETAINED')],
-    'duplicate':[(0,1,None,'FIT_CHECKED'),(0,1,None,'DUPLICATE_INERT')],
+    'duplicate':[(0,0,None,'REFUSED_RETAINED'),(0,1,None,'DUPLICATE_INERT'),(1,1,None,'FIT_CHECKED'),(1,1,None,'DUPLICATE_INERT')],
     'missing-ready':[(0,1,None,'PENDING_NO_READY')],
     'wrong-context':[(0,1,None,'WRONG_CONTEXT_REJECTED')],
     'typed-probe':[(0,1,None,'FIT_CHECKED')],

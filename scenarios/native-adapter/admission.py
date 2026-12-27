@@ -155,8 +155,9 @@ class AdmissionAdapter(HandoffAdapter):
         self.step+=1
         return result
     def marker_at(self,res,rows,key,expected):
-        d=self.exactly(rows,key,expected)
-        need(d['producer_hash'] not in {x['producer_hash'] for x in self.proof_data(self.prev,key)},'not fresh '+key)
+        old={x['producer_hash'] for x in self.proof_data(self.prev,key)}
+        d=one([x for x in self.proof_data(rows,key) if x['producer_hash'] not in old],'fresh '+key)
+        need(d['payload']==[expected],'actual fresh payload differs '+key)
         raw_produce(res,d)
         return d
     def produce_on(self,res,rows,key):
@@ -201,12 +202,12 @@ class AdmissionAdapter(HandoffAdapter):
             verdict='INVALID_GRANT_INERT';cor.update(invalid=d,invalid_produce=raw_produce(res,d))
         else:
             gate=self.produce_on(res,rows,'gate'+str(i));cor['gate']=gate
-            if self.done or (i==0 and not prev_ready):
-                need(not guards and not self.proof_data(rows,'needed'),'inert grant unexpectedly executed')
+            if self.done or i<self.attempts or (i==0 and not prev_ready):
+                need(not guards and self.proof_data(rows,'needed')==prior_job and all(self.proof_data(rows,'retry'+str(j))==self.proof_data(before,'retry'+str(j)) for j in (1,2,3)),'inert grant unexpectedly executed or changed retained work')
                 need(len(self.proof_data(rows,'gate'+str(i)))>=1,'inert valid grant absent')
                 need(self.proof_data(rows,'proofReady')==self.proof_data(before,'proofReady'),'inert grant changed proofReady')
                 for k in self.keys:need(self.proof_data(rows,k)==self.proof_data(before,k),'inert grant changed marker '+k)
-                verdict='DUPLICATE_INERT' if self.done else 'PENDING_NO_READY'
+                verdict='DUPLICATE_INERT' if self.done or i<self.attempts else 'PENDING_NO_READY'
             elif i==0 and prev_ready[0]['payload']!=b['ready']:
                 ready=one(prev_ready,'actual invalid readyB')
                 d=fresh('snapshot-rejected',ready['payload'])
