@@ -1,0 +1,22 @@
+// Minimal native state token / persistent invocation / acknowledgement probe.
+new deliver,advance,state,ack1,ack2,ack3,finish in {
+  state!(false,false,false,false,false,false,false) |
+  contract deliver(@idx,reply) = {
+    for (@b0,@c0,@d0,@b1,@c1,@d1,@started <- state) {
+      @"p3r1meter/dev3/state-probe/received"!([idx,b0,c0,d0,b1,c1,d1,started]) |
+      match idx {
+      1 => { state!(true,c0,d0,b1,c1,d1,started) | @"p3r1meter/dev3/state-probe/published"!([idx,true,c0,d0,b1,c1,d1,started]) | reply!(true) }
+      2 => { state!(b0,true,d0,b1,c1,d1,started) | @"p3r1meter/dev3/state-probe/published"!([idx,b0,true,d0,b1,c1,d1,started]) | reply!(true) }
+      3 => { state!(b0,c0,true,b1,c1,d1,started) | @"p3r1meter/dev3/state-probe/published"!([idx,b0,c0,true,b1,c1,d1,started]) | reply!(true) }
+      _ => { state!(b0,c0,d0,b1,c1,d1,started) | reply!(false) }
+      }
+    }
+  } |
+
+  deliver!(1,*ack1) | for (_ <- ack1) {
+    deliver!(2,*ack2) | for (_ <- ack2) {
+      finish!(true)
+    }
+  } |
+  for (_ <- finish) { for (@b0,@c0,@d0,@b1,@c1,@d1,@started <- state) { @"p3r1meter/dev3/state-probe/final"!([2,b0,c0,d0,b1,c1,d1,started]) } }
+}

@@ -163,7 +163,7 @@ def native_start(case,plan):
     if case=='skipped-start':return typed('ckB('+captures+')','NMachine')
     return typed(f'go({g},{j},d0,{bound},{captures})','NMachine')
 
-def attempt(plan,case,inv='new',retry=False):
+def attempt(plan,case,inv='new',retry=False,body_expressions=None,reject_retry=False):
     active=scope(plan,inv); old=scope(plan,'old')
     producer_scope=old if case in ('stale-completed-product','duplicate-stale-product') else active
     producer_inv='old' if producer_scope==old else inv
@@ -188,7 +188,12 @@ def attempt(plan,case,inv='new',retry=False):
         if case in ('wrong-native-path','false_guard') and a=='C':term=term.replace('ed(C1,B0)','ed(C1,C0)')
         if case=='incomplete-comparison' and a=='B':term=term.replace('c2(sf(B0),ed(B1,B0))','c1(sf(B0))')
         if case=='duplicate-native-B' and a=='C':term=plan['leaves'][0]
-        message=f'in{a}!('+','.join(map(q,vals))+')'
+        # An actual captured G body id may supply the factor metadata. The
+        # independent expected record/body/depth checks below remain fixed.
+        args=list(map(q,vals))
+        if body_expressions is not None and st=='Ok':
+            args[7]=body_expressions[i]
+        message=f'in{a}!('+','.join(args)+')'
         if st=='Ok':message+=f' | leaf{a}!({typed(term,"NLeaf")})'
         inp.append(message)
         if case in ('duplicate_missing_C','duplicate_full') and a=='B':inp.append(message)
@@ -266,9 +271,26 @@ def attempt(plan,case,inv='new',retry=False):
       allTerm!({allterm}) | {offer}
     }} else {{ registry!({raw('r')}) | {diag('product-completion-rejected')} }}
   }}'''
+    # The R03 rejection-to-live-retry candidate must establish actual retained
+    # work before signalling the separately serviced fresh attempt. It cannot
+    # be enabled by an arbitrary rejected envelope or an open registry.
+    # Keep historical R02 bytes identical when reject_retry is false.
+    reject_branch=f'registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | {diag("product-rejected")}'
+    if reject_retry:
+        need(case=='forged-after-registration','controlled genuine completed attempt only')
+        reject_branch=f'''if (rphase == "completed" and rscope == {q(active)} and rinv == {q(inv)} and
+          rgoal == 133 and rrole == "All" and rslot == "BCD" and rproof == 201 and rgeneration == 0) {{
+        for (@retainedJob <- needed) {{
+          if (retainedJob == {q(j)}) {{
+            registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) |
+            needed!(retainedJob) | {list_emit('retained',['retainedJob','rscope','rinv','"Rejected"'])} |
+            retrySignal!(retainedJob,rscope,rinv,"Rejected") | {diag('product-rejected')}
+          }} else {{ needed!(retainedJob) | registry!({raw('r')}) | {diag('wrong-required-job')} }}
+        }}
+      }} else {{ registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | {diag('product-rejected')} }}'''
     # One independent expected acceptance, including phase, registry and the
     # name only actual guarded path may place in an offer. Invalid offers
-    # never consume an actual All or the logical required token.
+    # never consume an actual All or permanently discharge logical work.
     return f'''// R02 physical attempt {inv}; fixed graph h84 and exact current installed theory.
 new inB,inC,inD,oldB,product,registry,checkedInput,permit,finalPermit,seal,fakeSeal,
     leafB : CProofSlice, leafC : CProofSlice, leafD : CProofSlice,
@@ -284,7 +306,7 @@ new inB,inC,inD,oldB,product,registry,checkedInput,permit,finalPermit,seal,fakeS
         rproof == pr and rgeneration == generation and rseal == offeredSeal) {{
       registry!("verified",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) |
       permit!(sc,iv,offeredSeal)
-    }} else {{ registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | {diag('product-rejected')} }}
+    }} else {{ {reject_branch} }}
   }} |
   for (@{allterm} <- allTerm & @sc,@iv,@cap <- permit) {{
     oneTerm!({oneterm}) | manifestTerm!({manifest}) | finalPermit!(sc,iv,cap)

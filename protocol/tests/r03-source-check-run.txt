@@ -1,0 +1,18 @@
+16 focused candidate manifests; native NOT RUN; actual Dev4/IR results retained separately
+historical-child-before-roots 11 steps EXPECTED_ONLY
+historical-delayed-resume 10 steps EXPECTED_ONLY
+historical-duplicate 11 steps EXPECTED_ONLY
+historical-wrong-actor 11 steps EXPECTED_ONLY
+historical-wrong-author 11 steps EXPECTED_ONLY
+historical-wrong-depth 11 steps EXPECTED_ONLY
+historical-wrong-parents 11 steps EXPECTED_ONLY
+probe-inline-advance-two 1 steps EXPECTED_ONLY
+probe-persistent-advance-two 1 steps EXPECTED_ONLY
+readyB-complete 3 steps EXPECTED_ONLY
+readyB-delayed 3 steps EXPECTED_ONLY
+readyB-duplicate-service 4 steps EXPECTED_ONLY
+readyB-wrong-context 3 steps EXPECTED_ONLY
+retry-after-reject 3 steps EXPECTED_ONLY
+retry-after-reject-duplicate-grant 4 steps EXPECTED_ONLY
+seal-probe 2 steps EXPECTED_ONLY
+PASS: 16 manifests; deterministic source bytes, exact scope/input provenance, staged assertions; native NOT RUN
