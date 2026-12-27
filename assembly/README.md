@@ -86,3 +86,50 @@ The original W control remains unchanged in purpose.
 - No signed refusal/retirement-as-negation, signed W from absent evidence,
   production authority, full consensus decision, COM-02 lowering/adequacy,
   Gate 1/2 or client equivalence implied. Independent review required.
+
+## R02 continuation: staged historical G, budget, and actual diagnostics
+
+The unchanged same-deploy G actor is retained with its failed expectations.
+A read-only hot-store diagnostic exposes the stalled state datum and receive
+patterns by their actual channel hash. It is an observation, not a verdict
+about the runtime's cause. The generated staged variants preserve the six
+historical input indices, bodies, transition predicates and guard/join logic.
+The only input actions are external deliveries, finish and (in the service
+variant) a request to service a local job; the private ready token is emitted
+by the native actor, never by the harness. The runner compares cumulative
+observations from actual storage for explicitly listed snapshot channels;
+the default observation remains fresh. The expected JSON is not fed to Rho.
+
+```sh
+python3 assembly/g_boundary.py
+python3 -O assembly/g_boundary.py
+python3 assembly/extra_controls.py
+python3 -O assembly/extra_controls.py
+scripts/runtime.sh build
+scripts/runtime.sh run assembly/generated/g-service-positive.json
+scripts/runtime.sh run assembly/generated/g-service-delayed.json
+scripts/runtime.sh run assembly/generated/dev1-BCD-budget-named.json
+scripts/runtime.sh run assembly/generated/dev1-BCD-budget-retry.json
+# historical failed expectations (expected nonzero, retain stderr/stdout):
+scripts/runtime.sh run assembly/generated/g-positive-inspect-original.json
+scripts/runtime.sh run assembly/generated/g-boundary-positive.json
+scripts/runtime.sh run assembly/generated/dev1-BCD-budget-split.json
+scripts/runtime.sh run assembly/generated/dev1-BCD-budget-undecided.json
+```
+
+The split boundary without a separate service action still fails positive:
+actual checked All but no final manifest at the assertion. The explicit
+join of private ready and service request yields the positive manifest;
+the delayed case remains pending with no proof even if check is requested.
+This is an exposed app-side boundary, not a change to evaluator order.
+It is one historical observer, not authenticated A/B/C/D, G/A/P/S/I,
+actual 67/37-step driver or a decision/issue experiment.
+
+The budget test charges a named private guard wallet, not the enclosing
+deployer. A cap of 10,000 laboratory units induces a real starved guard
+(11 charge) and no proof; a separately funded retry on a retained guarded
+receive produces the proof with nonstarved charge. No negation is inferred
+from starvation. The all-wallet split and unnamed funding attempts are
+retained as failed controls, not claimed as working refusal. Observations,
+actual log and total accounting are replayed before checking expectations
+where evaluation itself succeeded. No change to runtime or ledger semantics.

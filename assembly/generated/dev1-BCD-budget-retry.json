@@ -1,0 +1,41 @@
+{
+  "label": "dev1-BCD-budget-retry",
+  "steps": [
+    {
+      "install": "CProofSlice",
+      "path": "../../theories/CProofSlice.theory",
+      "observation": "p3r1meter/assembly/install",
+      "expect": "accepted"
+    },
+    {
+      "path": "budget-retry-prepare.rho",
+      "observation": "p3r1meter-dev1-proof-observed",
+      "expect": null
+    },
+    {
+      "path": "budget-pull.rho",
+      "observation": "p3r1meter-dev1-proof-observed",
+      "expect": null,
+      "guard_funds": 10000,
+      "starved_guards": 1,
+      "min_guard_records": 1,
+      "exact_comms": 1
+    },
+    {
+      "path": "budget-retry.rho",
+      "observation": "p3r1meter-dev1-proof-observed",
+      "expect": [
+        "BCD-positive",
+        "h0",
+        "B0",
+        "BCD",
+        "B1",
+        "C1",
+        "D1"
+      ],
+      "min_guard_records": 1,
+      "exact_comms": 2,
+      "starved_guards": 0
+    }
+  ]
+}

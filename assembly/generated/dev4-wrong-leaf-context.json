@@ -1,0 +1,18 @@
+{
+  "label": "dev4-wrong-leaf-context",
+  "steps": [
+    {
+      "install": "CProofSlice",
+      "path": "../../theories/CProofSlice.theory",
+      "observation": "p3r1meter/assembly/install",
+      "expect": "accepted"
+    },
+    {
+      "path": "dev4-wrong-leaf-context.rho",
+      "observation": "p3r1meter-dev1-proof-observed",
+      "expect": null,
+      "min_guard_records": 1,
+      "nonstarved_guards": 1
+    }
+  ]
+}

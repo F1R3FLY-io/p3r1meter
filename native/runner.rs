@@ -32,13 +32,20 @@ use std::{collections::HashMap, fs, path::Path, sync::Arc};
 const ALICE: [u8; 65] = [4; 65];
 const PHLO: i64 = 100_000_000;
 const FUND: u64 = 1_000_000_000;
-struct LabFunding;
+struct LabFunding {
+    guard_funds: u64,
+    all_wallets: bool,
+}
 impl Funding for LabFunding {
     fn gates(&self, _: &SealRecord) -> bool {
         true
     }
-    fn limit(&self, _: &WalletOwner) -> RevAmount {
-        FUND
+    fn limit(&self, wallet: &WalletOwner) -> RevAmount {
+        if self.all_wallets || matches!(wallet, WalletOwner::Unforgeable(_)) {
+            self.guard_funds
+        } else {
+            FUND
+        }
     }
 }
 fn env() -> HashMap<String, Par> {
@@ -61,7 +68,13 @@ fn initial() -> Cost {
 fn rand(seed: u8) -> Blake2b512Random {
     Blake2b512Random::create_from_bytes(&[seed; 32])
 }
-async fn prepare(runtime: &RhoRuntimeImpl, seed: u8, replay: bool) {
+async fn prepare(
+    runtime: &RhoRuntimeImpl,
+    seed: u8,
+    replay: bool,
+    guard_funds: u64,
+    all_wallets: bool,
+) {
     runtime
         .set_deploy_data(DeployData {
             timestamp: 1,
@@ -73,9 +86,15 @@ async fn prepare(runtime: &RhoRuntimeImpl, seed: u8, replay: bool) {
         })
         .await;
     runtime.set_funding(Some(if replay {
-        MembraneMeter::replay(Arc::new(LabFunding))
+        MembraneMeter::replay(Arc::new(LabFunding {
+            guard_funds,
+            all_wallets,
+        }))
     } else {
-        MembraneMeter::play(Arc::new(LabFunding))
+        MembraneMeter::play(Arc::new(LabFunding {
+            guard_funds,
+            all_wallets,
+        }))
     }));
     runtime.cost.charge_storage_left_in_space();
 }
@@ -231,6 +250,12 @@ async fn run(dir: &Path, scenario: Value) {
             "explicit expected observation required"
         );
         for (ch, _, _, _) in &specs {
+            if step["snapshot_observations"]
+                .as_array()
+                .is_some_and(|xs| xs.iter().any(|x| x.as_str() == Some(ch)))
+            {
+                continue;
+            }
             assert!(
                 play.get_data(&RhoString::create_par(ch.clone()))
                     .await
@@ -238,7 +263,10 @@ async fn run(dir: &Path, scenario: Value) {
                 "observation channel must be fresh: {ch}"
             );
         }
-        prepare(&play, seed, false).await;
+        let guard_funds = step["guard_funds"].as_u64().unwrap_or(FUND);
+        assert!(guard_funds <= FUND, "bounded lab guard funding");
+        let all_wallets = step["all_wallet_funds"].as_bool().unwrap_or(false);
+        prepare(&play, seed, false, guard_funds, all_wallets).await;
         let result = play
             .evaluate(&source, initial(), env(), rand(seed))
             .await
@@ -265,6 +293,29 @@ async fn run(dir: &Path, scenario: Value) {
             "channels":specs.iter().map(|(ch,_,_,_)|ch).collect::<Vec<_>>(),
             "observed_values_and_par_bytes":shown,"expected_specs":specs})
         );
+        if let Some(hashes) = step["inspect_hot_hashes"].as_array() {
+            let mut rows = Vec::new();
+            for (channels, row) in play.get_hot_changes().await {
+                let actual: Vec<_> = channels
+                    .iter()
+                    .map(|ch| {
+                        hex(
+                            &rspace_plus_plus::rspace::hashing::stable_hash_provider::hash(ch)
+                                .bytes(),
+                        )
+                    })
+                    .collect();
+                if actual
+                    .iter()
+                    .any(|h| hashes.iter().any(|wanted| wanted.as_str() == Some(h)))
+                {
+                    rows.push(json!({"channel_hashes":actual,"data":row.data.iter().map(|d|
+                        json!({"source":format!("{:?}",d.source),"pars":format!("{:?}",d.a.pars),"arity":d.a.pars.len()})).collect::<Vec<_>>(),
+                        "waiting":row.wks.iter().map(|w|json!({"source":format!("{:?}",w.source),"patterns":format!("{:?}",w.patterns)})).collect::<Vec<_>>()}));
+                }
+            }
+            println!("{}", json!({"step":idx+1,"read_only_hot_rows":rows}));
+        }
         let root = play.create_checkpoint().await.root;
         println!(
             "{}",
@@ -272,23 +323,10 @@ async fn run(dir: &Path, scenario: Value) {
             "source_bytes":source.len(),"input_bytes":body.len(),"observed":shown,
             "pre_root":hex(&prev.bytes()),"post_root":hex(&root.bytes()),"comm_count":comms,
             "log_count":log.len(),"cost":result.cost.value,"ledger_booked":booked,
-            "guard_charges":format!("{guards:?}"),"actual_log":format!("{log:?}")})
+            "guard_funds":guard_funds,"all_wallet_funds":all_wallets,"guard_charges":format!("{guards:?}"),"actual_log":format!("{log:?}")})
         );
         assert!(result.errors.is_empty(), "play errors: {:?}", result.errors);
-        if let Some(n) = step["min_comms"].as_u64() {
-            assert!(comms as u64 >= n, "COMM count");
-        }
-        if let Some(n) = step["exact_comms"].as_u64() {
-            assert_eq!(comms as u64, n, "exact COMM count");
-        }
-        if let Some(expected) = step.get("nonstarved_guards").and_then(Value::as_u64) {
-            assert_eq!(guards.len() as u64, expected, "guard record count");
-            assert!(guards.iter().all(|g| !g.starved), "guard budget starvation");
-        }
-        if let Some(n) = step["min_guard_records"].as_u64() {
-            assert!(guards.len() as u64 >= n, "guard charge count");
-        }
-        prepare(&follower, seed, true).await;
+        prepare(&follower, seed, true, guard_funds, all_wallets).await;
         let replayed = replay_charged(&mut follower, log, &source, initial(), env(), rand(seed))
             .await
             .expect("replay evaluates");
@@ -319,6 +357,26 @@ async fn run(dir: &Path, scenario: Value) {
             "{}",
             json!({"step":idx+1,"replay":"same root, observations, total phlo; recorded events consumed","root":hex(&rroot.bytes()),"observed":rshown,"cost":replayed.cost.value,"ledger_booked":rbooked})
         );
+        if let Some(n) = step["min_comms"].as_u64() {
+            assert!(comms as u64 >= n, "COMM count");
+        }
+        if let Some(n) = step["exact_comms"].as_u64() {
+            assert_eq!(comms as u64, n, "exact COMM count");
+        }
+        if let Some(expected) = step.get("nonstarved_guards").and_then(Value::as_u64) {
+            assert_eq!(guards.len() as u64, expected, "guard record count");
+            assert!(guards.iter().all(|g| !g.starved), "guard budget starvation");
+        }
+        if let Some(n) = step["min_guard_records"].as_u64() {
+            assert!(guards.len() as u64 >= n, "guard charge count");
+        }
+        if let Some(n) = step["starved_guards"].as_u64() {
+            assert_eq!(
+                guards.iter().filter(|g| g.starved).count() as u64,
+                n,
+                "guard starvation evidence"
+            );
+        }
         for ((values, _), (_, expected, _, plural)) in shown.iter().zip(&specs) {
             if *plural {
                 assert_eq!(json!(values), *expected, "independent observation array");

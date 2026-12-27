@@ -1,0 +1,25 @@
+{
+  "label": "dev1-BCD-budget-named",
+  "steps": [
+    {
+      "install": "CProofSlice",
+      "path": "../../theories/CProofSlice.theory",
+      "observation": "p3r1meter/assembly/install",
+      "expect": "accepted"
+    },
+    {
+      "path": "budget-named-prepare.rho",
+      "observation": "p3r1meter-dev1-proof-observed",
+      "expect": null
+    },
+    {
+      "path": "budget-pull.rho",
+      "observation": "p3r1meter-dev1-proof-observed",
+      "expect": null,
+      "guard_funds": 10000,
+      "starved_guards": 1,
+      "min_guard_records": 1,
+      "exact_comms": 1
+    }
+  ]
+}
