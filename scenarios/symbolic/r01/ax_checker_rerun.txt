@@ -1,0 +1,5 @@
+finite signed table 95 formulae x 20 indices x 4 signs x 3 contexts: 11400 positive derivations checked, 11400 uninhabited refused
+C manifest: actual B0 ('B', 'C', 'D') ('B1', 'C1', 'D1') three AP leaves + All + One accepted
+Negative controls: valid reflexive logical witness not strict-later C; stale scope, wrong sign/tag, missing/duplicate slot, wrong author and false closed absence refused
+RatifyC fixture: M=1, depth(B4)=4, new exact child context proof accepted; old proof cast refused
+All finite controls passed. Proof terms are symbolic canonical trees; no native/temporal theorem checker.

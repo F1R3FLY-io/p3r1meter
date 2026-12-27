@@ -1,0 +1,9 @@
+PASS All/One unwrap only actual independently checked Ok factors
+PASS refused factor terminates parent as Refused, not W
+PASS retired factor not W
+PASS retirement before dependent One dispatch
+PASS missing slot not false or terminal Ok
+PASS duplicate slot
+PASS stale scope
+PASS Ok label alone not verified
+8 bounded terminal-result controls passed; no native execution or linearity proof.
