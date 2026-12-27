@@ -1,0 +1,86 @@
+{
+  "Dev1": "175a0ce988d21fb3ab00e6135e1548ecd034b608",
+  "Dev4Reference": "f8a9d244d602b8560cba280953a27f692ca1cf8e",
+  "sourceSHA256": "5f1697024ee803e63db6fc3cadab73e46cabb46dd85c78c9839b7c9537a81dd7",
+  "theoryID": "5c59e26aaf0e307512fc8c5f950827163e3a9ab6a5a18e82903b491c4dc44702",
+  "table": "6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c",
+  "job": "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d",
+  "scope": {
+    "new": "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d",
+    "old": "d49a49d7366eebe8aa22865faf1776628ce4bd10ce55e4d19f129f99fb14740c",
+    "retry": "d0ea61c866b3ae573de185ed924194435d0e09527da7b51a1a423bc4b54bd507"
+  },
+  "fixture": {
+    "scope": {
+      "dictionary": "finite-id-v1",
+      "domain": "C-fixture",
+      "frame": "I=ABCD;Q=5",
+      "generation": 0,
+      "invocation": "check-0",
+      "observer": "fixture",
+      "prior": "genesis",
+      "profile": "C",
+      "rules": "AX-C01-R02/COM-02",
+      "run": "BCD-demo",
+      "target": 0,
+      "theory": "CProofSlice-R02",
+      "valuation": "fixture-v1"
+    },
+    "tableDigest": "6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c",
+    "stage": 0,
+    "context": 84,
+    "anchor": 0,
+    "tuple": [
+      10,
+      11,
+      12
+    ],
+    "tag": "BCD",
+    "target": 0,
+    "M": 1,
+    "witness": 202,
+    "manifest": 207,
+    "leaves": [
+      {
+        "author": "B",
+        "open": "BCD",
+        "sign": "pos",
+        "threshold": "t",
+        "formula": 129,
+        "role": "APBy",
+        "slot": "B",
+        "proof": 158,
+        "body": 10,
+        "nativeLeaf": "lf(ng(h0,B,BCD,pos,t,B0),B1,ed(B1,B0),c2(sf(B0),ed(B1,B0)))"
+      },
+      {
+        "author": "C",
+        "open": "BCD",
+        "sign": "pos",
+        "threshold": "t",
+        "formula": 129,
+        "role": "APBy",
+        "slot": "C",
+        "proof": 177,
+        "body": 11,
+        "nativeLeaf": "lf(ng(h0,C,BCD,pos,t,B0),C1,ed(C1,B0),c1(sf(B0)))"
+      },
+      {
+        "author": "D",
+        "open": "BCD",
+        "sign": "pos",
+        "threshold": "t",
+        "formula": 129,
+        "role": "APBy",
+        "slot": "D",
+        "proof": 196,
+        "body": 12,
+        "nativeLeaf": "lf(ng(h0,D,BCD,pos,t,B0),D1,ed(D1,B0),c1(sf(B0)))"
+      }
+    ],
+    "all": 201,
+    "one": 202,
+    "nativeStart": "go(ng(h0,B,ABCD,pos,t,B0),BCD,d0,d1,lf(ng(h0,B,BCD,pos,t,B0),B1,ed(B1,B0),c2(sf(B0),ed(B1,B0))),lf(ng(h0,C,BCD,pos,t,B0),C1,ed(C1,B0),c1(sf(B0))),lf(ng(h0,D,BCD,pos,t,B0),D1,ed(D1,B0),c1(sf(B0))))"
+  },
+  "status": "EXPECTED_ONLY"
+}

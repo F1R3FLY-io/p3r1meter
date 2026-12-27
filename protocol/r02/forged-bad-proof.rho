@@ -1,0 +1,38 @@
+new needed,retrySignal in {
+ needed!("556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d") | // R02 physical attempt new; fixed graph h84 and exact current installed theory.
+new inB,inC,inD,oldB,product,registry,checkedInput,permit,finalPermit,seal,fakeSeal,
+    leafB : CProofSlice, leafC : CProofSlice, leafD : CProofSlice,
+    machine : CProofSlice, sB : CProofSlice, sC : CProofSlice, sD : CProofSlice,
+    allTerm : CProofSlice, oneTerm : CProofSlice, manifestTerm : CProofSlice in {
+  registry!("open","9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new",133,"All","BCD", -1, 0, *seal) |
+  product!("Ok","9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","All","BCD",133,158,0,*fakeSeal) |
+  for (@status,@sc,@iv,@role,@slot,@g,@pr,@generation,@offeredSeal <- product &
+       @rphase,@rscope,@rinv,@rgoal,@rrole,@rslot,@rproof,@rgeneration,@rseal <- registry) {
+    if (status == "Ok" and sc == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and iv == "new" and role == "All" and slot == "BCD" and
+        g == 133 and pr == 201 and generation == 0 and rphase == "completed" and
+        rscope == sc and rinv == iv and rgoal == g and rrole == role and rslot == slot and
+        rproof == pr and rgeneration == generation and rseal == offeredSeal) {
+      registry!("verified",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) |
+      permit!(sc,iv,offeredSeal)
+    } else { registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | @"p3r1meter/cfl-r02/diagnostic"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","product-rejected"]) }
+  } |
+  for (@CProofSlice:Rec`all(r(133),r(200))` <- allTerm & @sc,@iv,@cap <- permit) {
+    oneTerm!(CProofSlice:Rec`one(r(132),keyOpen(BCD),r(201))`) | manifestTerm!(CProofSlice:Rec`manifest(r(84),0,BCD,i(0),r(206),r(202),1)`) | finalPermit!(sc,iv,cap)
+  } |
+  // The required logical token is consumed ONLY on exact strict terminal,
+  // coupled to the same active registry and actual typed One/Manifest.
+  for (@CProofSlice:Rec`one(r(132),keyOpen(BCD),r(201))` <- oneTerm &
+       @CProofSlice:Rec`manifest(r(${h:Int}),${target:Int},BCD,i(${anchor:Int}),r(${tupleRef:Int}),r(${wref:Int}),${mdepth:Int})` <- manifestTerm &
+       @sc,@iv,@cap <- finalPermit &
+       @rphase,@rscope,@rinv,@rgoal,@rrole,@rslot,@rproof,@rgeneration,@rseal <- registry &
+       @job <- needed) {
+    if (job == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and sc == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and iv == "new" and rphase == "verified" and
+        rscope == sc and rinv == iv and rgoal == 133 and rrole == "All" and rslot == "BCD" and
+        rproof == 201 and rgeneration == 0 and rseal == cap and
+        h == 84 and target == 0 and anchor == 0 and tupleRef == 206 and wref == 202 and mdepth == 1) {
+      @"p3r1meter/cfl-r02/observation"!([sc,h,target,"BCD",anchor,tupleRef,wref,mdepth]) |
+      @"p3r1meter/cfl-r02/discharged"!([job,sc,iv])
+    } else { registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | needed!(job) | @"p3r1meter/cfl-r02/retained"!([job,sc,iv,"InvalidStrict"]) | @"p3r1meter/cfl-r02/diagnostic"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","strict-terminal-rejected"]) }
+  }
+}
+}

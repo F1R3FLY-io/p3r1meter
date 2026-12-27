@@ -1,0 +1,16 @@
+8 exact Dev1 constituent SHA-256 checks PASS; authoritative table 6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c
+Actual separately extended table ace0c28b2f9f0d8a9fc2715181010f26c0b604b7107973f7255008e5867c3370
+ordinary W 2006 checked; strict manifest 2008 refused: strict later reflexive
+ordinary W 2013 checked; strict manifest 2014 refused: Co conclusion index wrong_p
+ordinary W 2016 checked; strict manifest 2017 refused: Co conclusion index wrong_O
+Actual B0 reflexive projection lf(ng(h0,B,BCD,pos,t,B0),B0,sf(B0),c1(sf(B0)))
+g-positive-one-shot 6 actual input occurrences; source bytes 44384 EXPECTED_ONLY
+g-delayed-one-shot 5 actual input occurrences; source bytes 38972 EXPECTED_ONLY
+g-duplicate-one-shot 7 actual input occurrences; source bytes 49596 EXPECTED_ONLY
+g-state-probe 3 actual input occurrences; source bytes 16064 EXPECTED_ONLY
+g-state-duplicate-probe 4 actual input occurrences; source bytes 21276 EXPECTED_ONLY
+source candidates 49 max written template/manifest checks PASS; native NOT RUN
+positive source_bytes 12080 max_written_term_bytes 104
+reflexive source_bytes 12067 max_written_term_bytes 104
+forged-after-registration source_bytes 12084 max_written_term_bytes 104
+retry-refused source_bytes 24453 max_written_term_bytes 104

@@ -1,278 +1,385 @@
-"""Transitional finite checked adapter + source specializer, not native DDL proof verification.
+"""R02 bounded CFL component, not a host/production proof oracle.
 
-Inputs are separate caller and candidate records. Dev1 checks AP and graph evidence independently;
-CFL constructs record bodies and decides terminal/strict guards. No protocol scheduling in Python.
-All emitted reference IDs are scoped to the exact immutable projected table, not global handles.
+Dev1 supplies the fixed immutable table and actual AP paths. This generator
+translates input records only. Native consuming receives and generated OSLF
+rule use are the sole source of product/One/strict observations.
+Source shape starts from Dev4's tested f8a9d244 assembly/generate.py; new
+registry capability/terminal/retry cases are separate, unexecuted candidates.
 """
 from pathlib import Path
-import copy, hashlib, json, sys, re
-from dev1_reference import Checker, Reject, R, I, val, tag, enc, parse, need
-
+import argparse, hashlib, json, sys
 ROOT=Path(__file__).resolve().parents[1]
-F=ROOT/'fixtures'
-GEN=ROOT/'generated'
-ORIG=json.loads((F/'dev1-fixture-original.json').read_text())
-def canonical(x): return json.dumps(x, sort_keys=True, separators=(',',':'))
-def digest(x): return hashlib.sha256(canonical(x).encode()).hexdigest()
-def load(ref): return tuple(ref)
-def project(roots):
-    """Retain only records reachable from AP-only witnesses. No R01 open-varying row admitted."""
-    seen={}
-    def visit(n):
-        if str(n) in seen:return
-        body=ORIG['records'][str(n)]
-        seen[str(n)]=body
-        for arg in parse(body)[1:]:
-            if isinstance(arg,tuple) and tag(arg)=='r': visit(val(arg))
-    for n in roots:visit(n)
-    scope=copy.deepcopy(ORIG['external_fixture'])
-    scope['rows']={}
-    ids={val(parse(b)[1]) for b in seen.values() if tag(parse(b))=='body'}
-    scope['auth']={k:v for k,v in scope['auth'].items() if int(k) in ids}
-    result={'external_fixture':scope,'records':seen}
-    Checker(result) # all DAG references and scope
-    return result
-
-def typed(term, category='Rec'):return f'CProofSlice:{category}`{term}`'
-def q(x): return json.dumps(x,separators=(',',':'))
-def ref_hole(x): return 'r(${'+x+'})'
-def rho_text(x): return q(x)
-# Explicit caller allocation/claim plan; published separately from the candidate.
-# No expected goal, author, open, role or slot is inferred from a proposed manifest.
-CALLERS = {
-    207: dict(h=84, target=0, anchor=0, coalition='BCD', outer_goal=132,
-              outer_term='goal(r(84),B,ABCD,pos,t,r(131))', box_goal=133,
-              tuple_ref=206, w=202, product_ref=201, slots=[200,199,198], nil_ref=197,
-              M=1, manifest=207, goals=[134,159,178], proofs=[158,177,196], bodies=[10,11,12]),
-    335: dict(h=128, target=0, anchor=0, coalition='BCD', outer_goal=270,
-              outer_term='goal(r(128),B,ABCD,pos,t,r(131))', box_goal=271,
-              tuple_ref=334, w=330, product_ref=329, slots=[328,327,326], nil_ref=325,
-              M=1, manifest=335, goals=[272,287,306], proofs=[286,305,324], bodies=[0,11,12]),
+DEST=ROOT/'r02'
+PREFIX='p3r1meter/cfl-r02/'
+THEORY_SHA='5f1697024ee803e63db6fc3cadab73e46cabb46dd85c78c9839b7c9537a81dd7'
+MODULE_SHA='993277e6f799de7dc9f132eec4d01d3b475655f542524fe78dffa7799c867d59'
+THEORY_ID='5c59e26aaf0e307512fc8c5f950827163e3a9ab6a5a18e82903b491c4dc44702'
+TABLE='6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c'
+DEV1_HEAD='175a0ce988d21fb3ab00e6135e1548ecd034b608'
+DEV4_HEAD='f8a9d244d602b8560cba280953a27f692ca1cf8e'
+EXPECTED_INPUT_SHA={
+    'theories/CProofSlice.theory':THEORY_SHA,
+    'theories/CComponents.module':MODULE_SHA,
+    'tests/dev1/fixture.json':'cdd98709819f68ccb852faaac81754fbf3ebf30b6ffe10b05c65fb8fe7106917',
+    'tests/dev1/native-cases.tsv':'035f690fe7154031f2cf33b6c75bc4187b51aa0753f58baab0bbb96e03d65976',
+    'adapters/dev1/bridge.py':'000bd43af84314c9a2a63e3dcbf67b5333b56800166bc66ef9a2360e61b2ac63',
+    'adapters/dev1/reference.py':'7287ba737ca14d0c213f597b813ff977f02eada07989bfede41ebc3ed8eee8ae',
+    'tests/dev1/shared-bcd.json':'ea11c0cd25192c27611da619d363bddff0f75bb6a498ac2b49c17c6229ee4f89',
+    'tests/dev1/fixture-index.json':'24c6873330bb1dc76d9c438645453ebea2372f35fe4ee95a35078e8c13b02729',
 }
-def extract(doc,m):
-    expect=CALLERS[m]
-    c=Checker(doc)
-    _,h,target,J,anchor,tuple_ref,w,M=c.get(R(m),'manifest')
-    outer=c.get(w,'one')
-    allref=outer[3]; product=c.get(allref,'all')
-    leaf_refs=[val(r) for _,r in c.seq(product[2],'slot')]
-    slots=[]
-    sr=product[2]
-    for ar in 'BCD':
-        node=c.get(sr,'slot');slots.append(val(sr));sr=node[-1]
-    for key,actual in dict(h=val(h),target=target,anchor=val(anchor),coalition=tag(J),
-                            outer_goal=val(outer[1]),outer_term=c.raw[str(val(outer[1]))],
-                            box_goal=val(product[1]),tuple_ref=val(tuple_ref),w=val(w),
-                            product_ref=val(allref),slots=slots,nil_ref=val(sr),M=M,
-                            manifest=m,proofs=leaf_refs).items():
-        need(actual==expect[key], 'independent caller '+key)
-    B,C=c.graph(h)
-    g=c.g(outer[1]); f=g[-1]
-    gp=c.g(product[1])
-    # Independently recompute actual graph, proof indices and exact support; never infer a signature from an event pointer.
-    need(tag(J)=='BCD' and g[:5]==(h,'B','ABCD','pos','t'),'caller fixed goal')
-    need(gp[:5]==(h,'B','BCD','pos','t'),'caller product goal')
-    need(c.get(f,'exF')[1]==gp[-1],'outer formula box')
-    atom=c.get(gp[-1],'boxF')[1]
-    need(c.get(atom,'apAtom')[1]==anchor,'atom')
-    a=c.seq(tuple_ref,'item')
-    need(len(a)==3 and [B[z][0] for z in a]==list('BCD'),'caller approver tuple')
-    need(B[val(anchor)]==('B',target,[]),'fixed root is eligible anchor')
-    need(set(B)==set().union(*(C[z] for z in a)), 'exact support')
-    need(M==max(B[z][1] for z in a),'computed M')
-    factors=[]
-    need(a==expect['bodies'],'caller actual tuple')
-    for ar,z,p,goal in zip('BCD',a,leaf_refs,expect['goals']):
-        leaf=c.get(R(p),'apby')
-        expected=(h,ar,'BCD','pos','t',atom)
-        need(val(leaf[1])==goal,'independent caller leaf goal ref')
-        need(c.proof(R(p),expected)==expected and val(leaf[2])==z,'checked exact AP leaf')
-        factors.append({'role':'APBy:'+ar,'slot':ar,'goal':val(leaf[1]),'proof':p,'body':z,'depth':B[z][1],'term':c.raw[str(p)]})
-    return {'h':expect['h'],'target':target,'coalition':'BCD','anchor':val(anchor),'outer_goal':val(outer[1]),'outer_term':c.raw[str(val(outer[1]))], 'box_goal':val(product[1]),'tuple_ref':val(tuple_ref),'w':val(w),'product_ref':val(allref),'slots':slots,'nil_ref':val(sr),'M':M,'factors':factors,'manifest':m,'scope':digest({'record_scope':doc['external_fixture']['scope'],'table':digest(doc),'target':target,'stage':c.get(h,'ctx')[3],'role':'CFL-STRICT','claim':[val(h),'B','ABCD','pos','t',val(f)],'prior':'genesis','invocation':0,'generation':0})}
+def need(v,msg):
+    if not v: raise RuntimeError(msg)
+def q(x): return json.dumps(x,separators=(',',':'))
+def canonical(x):return json.dumps(x,sort_keys=True,separators=(',',':'))
+def digest(x):return hashlib.sha256(canonical(x).encode()).hexdigest()
+def typed(t,sort='Rec'):return f'CProofSlice:{sort}`{t}`'
+def hole(x):return '${'+x+'}'
+def emit(ch,v):return f'@"{PREFIX}{ch}"!({q(v)})'
+def list_emit(ch,v):return f'@"{PREFIX}{ch}"!(['+','.join(v)+'])'
+def load_plan(dev1):
+    dev1=Path(dev1).resolve()
+    # Known authoritative source bytes, never old protocol/fixtures/CProofSlice.
+    for path,sha in EXPECTED_INPUT_SHA.items():
+        need(hashlib.sha256((dev1/path).read_bytes()).hexdigest()==sha,'authoritative Dev1 input '+path)
+    sys.path.insert(0,str(dev1/'adapters/dev1'))
+    import bridge, reference
+    need(Path(bridge.__file__).resolve().parent==dev1/'adapters/dev1','exact bridge import')
+    need(Path(reference.__file__).resolve().parent==dev1/'adapters/dev1','exact reference import')
+    c,ids=bridge.load_fixture()
+    m,results,outer,ag,goals=bridge.positive(c,ids)
+    shared=json.loads((dev1/'tests/dev1/shared-bcd.json').read_text())
+    need(c.digest==shared['tableDigest']==TABLE,'exact common table')
+    need((shared['context'],shared['stage'],shared['target'],shared['anchor'],shared['tag'],shared['tuple'],shared['M'])==(84,0,0,0,'BCD',[10,11,12],1),'independent fixed graph claim')
+    leaves=[bridge.native_leaf(c,x) for x in results]
+    need(leaves==[x['nativeLeaf'] for x in shared['leaves']],'actual paths and comparisons')
+    need([reference.val(x.proof.record) for x in results]==[158,177,196],'actual APBy refs')
+    need(c.raw['201']=='all(r(133),r(200))' and c.raw['202']=='one(r(132),keyOpen(BCD),r(201))','actual keyed product/witness')
+    # The nearest genuine ordinary proof is preserved on its actual h128
+    # (not aliased to native h0). Reflexive control below separately uses the
+    # same well-formed B0 AP premise on the fixed h84 graph.
+    c.proof(reference.R(330))
+    try:c.manifest(reference.R(335),(reference.R(128),0,'BCD',0))
+    except reference.Reject as e:need(str(e)=='strict later','genuine strict rejection')
+    else:raise RuntimeError('reflexive manifest accepted')
+    # Exact separate extended immutable table for genuine ordinary adverse W.
+    # All refs below are new, and the table digest is recomputed, not aliased.
+    changes={
+      '2000':'cl(r(84),i(0),r(136))',
+      '2001':'link(r(138),r(135))',
+      '2002':'ap(r(84),i(0),i(0),r(2000),r(137),r(2001))',
+      '2003':'apby(r(134),i(0),r(2002))',
+      '2004':'slot(keyMember(B),r(2003),r(199))',
+      '2005':'all(r(133),r(2004))',
+      '2006':'one(r(132),keyOpen(BCD),r(2005))',
+      '2007':'item(0,r(205))',
+      '2008':'manifest(r(84),0,BCD,i(0),r(2007),r(2006),1)',
+      '2010':'goal(r(84),C,ABCD,pos,t,r(131))',
+      '2011':'goal(r(84),C,BCD,pos,t,r(130))',
+      '2012':'all(r(2011),r(200))',
+      '2013':'one(r(2010),keyOpen(BCD),r(2012))',
+      '2014':'manifest(r(84),0,BCD,i(0),r(206),r(2013),1)',
+      '2015':'goal(r(84),B,BCD,pos,t,r(131))',
+      '2016':'one(r(2015),keyOpen(BCD),r(201))',
+      '2017':'manifest(r(84),0,BCD,i(0),r(206),r(2016),1)',
+    }
+    extension=json.loads((dev1/'tests/dev1/fixture.json').read_text())
+    need(not set(changes).intersection(extension['records']),'new local refs only')
+    extension['records'].update(changes)
+    a=reference.Checker(extension)
+    ar=reference.R
+    actual={}
+    for name,w,m,p,o in [('reflexive',2006,2008,'B','ABCD'),('wrong_p',2013,2014,'C','ABCD'),('wrong_O',2016,2017,'B','BCD')]:
+        need(a.proof(ar(w))==(ar(84),p,o,'pos','t',ar(131)),'genuine ordinary adverse W '+name)
+        try:a.manifest(ar(m),(ar(84),0,'BCD',0))
+        except reference.Reject as ex:reason=str(ex)
+        else:raise RuntimeError('bad manifest accepted '+name)
+        need(reason==('strict later' if name=='reflexive' else 'Co conclusion index'),'exact adverse reason '+name)
+        actual[name]=dict(w=w,manifest=m,point=p,open=o,reason=reason)
+    ctx=bridge.context_ref(a,ar(84))
+    ext_leaves=[]
+    for who,ref in zip('BCD',(158,177,196)):
+        v=bridge.leaf_result(a,bridge.ExpectedGoal(ctx,who,'BCD','pos','t',ar(129)),'APBy',who,ar(ref))
+        ext_leaves.append(bridge.native_leaf(a,v))
+    need(ext_leaves==leaves,'same actual leaf projection after explicit extended-table recheck')
+    for name,x in actual.items():
+        goal=bridge.ExpectedGoal(ctx,x['point'],x['open'],'pos','t',ar(131))
+        x['nativeGoal']=bridge.native_goal(goal,0)
+    refl=bridge.leaf_result(a,bridge.ExpectedGoal(ctx,'B','BCD','pos','t',ar(129)),'APBy','B',ar(2003))
+    refl_term=bridge.native_leaf(a,refl)
+    need(refl_term=='lf(ng(h0,B,BCD,pos,t,B0),B0,sf(B0),c1(sf(B0)))','actual reflexive native leaf')
+    need(a.digest!=TABLE,'new extended table identity')
+    return dict(dev1=dev1,shared=shared,leaves=leaves,allterm=c.raw['201'],oneterm=c.raw['202'],manifest=c.raw['207'],slots=[c.raw[str(x)] for x in (200,199,198)],c=c,ids=ids,bridge=bridge,reference=reference,table=TABLE,
+                adverse=dict(table=a.digest,records=changes,cases=actual,reflexiveLeaf=refl_term,strictLeaves=ext_leaves))
+def case_plan(plan,case):
+    # Explicit case-specific immutable extension, not an alias or changed
+    # h0 graph: the same exact admitted six bodies, plus legitimate proof records.
+    if case not in ('reflexive','wrong_p','wrong_O'):return plan
+    d=dict(plan,table=plan['adverse']['table'],leaves=plan['adverse']['strictLeaves'])
+    if case=='reflexive':d.update(leaves=[plan['adverse']['reflexiveLeaf'],*plan['leaves'][1:]],input_proofs=[2003,177,196],input_bodies=[0,11,12],input_depths=[0,1,1])
+    return d
 
-def cases():
-    # Separate independently fixed caller expectations; their values are chosen before candidate mutation.
-    for name,m in [('positive',207),('reflexive',335),('wrong_p',207),('wrong_O',207),('wrong_slot',207),('wrong_scope',207),('refused',207),('retired',207),('missing_D',207),('duplicate_missing_C',207),('duplicate_full',207),('stale_owner',207),('false_guard',207),('wrong_factor_goal',207)]:
-        doc=project([m])
-        # For adverse outer indices, build a genuine ordinary proof at the alternative index.
-        if name in ('wrong_p','wrong_O'):
-            original=extract(doc,m)
-            r=doc['records']; g=parse(original['outer_term']); product=R(original['product_ref'])
-            if name=='wrong_p':
-                r['1101']=enc(('goal',g[1],('C',),g[3],g[4],g[5],g[6]))
-                old=Checker(doc); bg=old.get(R(original['box_goal']),'goal')
-                r['1102']=enc(('goal',bg[1],('C',),bg[3],bg[4],bg[5],bg[6]))
-                r['1103']=enc(('all',R(1102),R(original['slots'][0])))
-                product=R(1103)
-            else:r['1101']=enc(('goal',g[1],g[2],('BCD',),g[4],g[5],g[6]))
-            r['1104']=enc(('one',R(1101),0,product))
-            cc=Checker(doc); cc.proof(R(1104))
-            bad_outer=cc.raw['1101']
-        else:bad_outer=None
-        checked=extract(doc,m)
-        incoming=copy.deepcopy(checked)
-        incoming['outer_term']=bad_outer or checked['outer_term']
-        incoming['generation']=1 if name=='stale_owner' else 0
-        for x in incoming['factors']:x.update(status='ok',scope=checked['scope'])
-        if name=='wrong_slot':incoming['factors'][1]['slot']='B'
-        if name=='wrong_scope':incoming['factors'][1]['scope']='other-invocation'
-        if name=='refused':incoming['factors'][1].update(status='refused',proof=-1,body=-1,depth=-1)
-        if name=='retired':incoming['factors'][1].update(status='retired',proof=-1,body=-1,depth=-1)
-        if name=='missing_D':incoming['factors'].pop()
-        if name=='duplicate_missing_C':incoming['factors'][1]=copy.deepcopy(incoming['factors'][0])
-        if name=='duplicate_full':incoming['factors'].append(copy.deepcopy(incoming['factors'][0]))
-        if name=='false_guard':
-            # Well-formed Rec atom, not proof; injected AFTER external checker as transport attack.
-            incoming['factors'][2]['term']='apby(r(178),i(11),r(195))'
-        if name=='wrong_factor_goal':incoming['factors'][1]['goal']=134
-        c=Checker(doc)
-        actual='ok'
-        try:c.manifest(R(m))
-        except Reject as e:actual=str(e)
-        need(actual==('strict later' if name=='reflexive' else 'ok'),'reference manifest outcome')
-        if name in ('wrong_p','wrong_O'):
-            need(c.proof(R(1104))!=c.proof(R(checked['w'])),'genuine alternate proof')
-        yield name,doc,checked,incoming
 
-def specialize(e,candidate):
-    """Render closed CFL source with parameters from caller and explicit test input.
-    The result transport is private per invocation. All rule-result sends happen in CFL.
-    Adapter status is NOT a DDL derivation and must only enter via trusted local acquisition.
-    """
-    scope=q(e['scope'])
-    fs=e['factors']
-    input_lines=[]
-    for x in candidate['factors']:
-        a=x['role'][-1]
-        vals=[x['status'],x['scope'],x['role'],x['slot'],x['goal'],x['proof'],x['body'],x['depth']]
-        input_lines.append(f'in{a}!('+','.join(map(q,vals))+')')
-        if x['status']=='ok':input_lines.append(f'leaf{a}!({typed(x["term"])})')
-    input_lines += [f'claim!({typed(candidate["outer_term"])})', f'owner!({candidate["generation"]})']
-    inputs=' |\n  '.join(input_lines)
-    binds=' &\n       '.join(','.join('@'+k+a for k in ('st','sc','role','sl','goal','pr','id','dep'))+f' <- in{a}' for a in 'BCD')
-    metadata=' &&\n        '.join(f'sc{a} == {scope} && role{a} == {q(f["role"])} && sl{a} == {q(a)} && goal{a} == {f["goal"]}' for a,f in zip('BCD',fs))
-    proof_fields=' && '.join(f'((st{a} == "ok" && pr{a} == {f["proof"]} && id{a} == {f["body"]} && dep{a} == {f["depth"]}) || ((st{a} == "refused" || st{a} == "retired") && pr{a} == -1 && id{a} == -1 && dep{a} == -1))' for a,f in zip('BCD',fs))
-    exact=' && '.join(f'{typed("${"+a.lower()+"}")} == {typed(f["term"])}' for a,f in zip('BCD',fs))
-    good=' && '.join(f'st{a} == "ok"' for a in 'BCD')
-    refused=' || '.join(f'st{a} == "refused"' for a in 'BCD')
-    retired=' || '.join(f'st{a} == "retired"' for a in 'BCD')
-    # The reference DAG IDs are an allocation plan supplied by the caller.
-    # Construct every slot/all/one/manifest body using the captured leaf handles.
-    sb,sc,sd=e['slots']
-    slotD=typed(f'slot(3,{ref_hole("prD")},r({e["nil_ref"]}))')
-    slotC=typed(f'slot(2,{ref_hole("prC")},r({sd}))')
-    slotB=typed(f'slot(1,{ref_hole("prB")},r({sc}))')
-    p=typed(f'all(r({e["box_goal"]}),r({sb}))')
-    w=typed(f'one(r({e["outer_goal"]}),0,r({e["product_ref"]}))')
-    manifest=typed(f'manifest(r({e["h"]}),{e["target"]},BCD,i({e["anchor"]}),r({e["tuple_ref"]}),r({e["w"]}),${{computed}})')
-    mpat=typed('manifest(r(${h:Int}),${target:Int},BCD,i(${anchor:Int}),r(${tupleRef:Int}),r(${wref:Int}),${mdepth:Int})')
-    return f'''// Generated specialization of the checked BCD CFL application.
-// Private input/result channels. An externally checked AP leaf is not a native DDL proof.
-new inB,inC,inD, owner, needed, productReady, witnessReady, maxReady,
-    leafB : CProofSlice, leafC : CProofSlice, leafD : CProofSlice,
-    sB : CProofSlice, sC : CProofSlice, sD : CProofSlice,
-    allTerm : CProofSlice, oneTerm : CProofSlice, manifestTerm : CProofSlice,
-    claim : CProofSlice in {{
-  needed!({scope}) |
-  {inputs} |
-  // Terminal combineAll: exactly one consuming result per role, same caller scope/goal/slot.
-  // Missing remains pending; unavailable/invalid never becomes signed W.
-  for ({binds}) {{
-    if ({metadata} &&
-        {proof_fields}) {{
+def logical_job(plan):
+    # One required logical work identity; invocation is deliberately not part
+    # of this identity. Distinct physical attempts cannot discharge it early.
+    return digest(dict(profile='C',table=plan['table'],theorySource=THEORY_SHA,theoryID=THEORY_ID,
+                       context=84,stage=0,target=0,prior='genesis',ownerGeneration=0,
+                       outerGoal=132,tag='BCD',anchor=0,approvers=[10,11,12],productGoal=133))
+def scope(plan,inv):
+    return digest(dict(sharedScope=plan['shared']['scope'],job=logical_job(plan),table=plan['table'],
+                       installedTheoryID=THEORY_ID,context=84,stage=0,invocation=inv,
+                       generation=0,role='All',slot='BCD',goal=133,proof=201,outer=132))
+
+DONE='done(h0,B0,BCD,B1,C1,D1)'
+PROOFS=[158,177,196]; GOALS=[134,159,178]; BODIES=[10,11,12]
+NONOK={'refused':'Refused','retired':'Retired','budget-disposition':'Budget','cancelled':'Cancelled'}
+# Distinct cases where input is malformed/scope-misbound, vs a well-formed
+# native machine which fails the strict generated rule obligation.
+MACHINE_CASES={'wrong-native-path','false_guard','reflexive','wrong_p','wrong_O',
+               'wrong-context','wrong-sign','wrong-coalition','wrong-bound',
+               'incomplete-comparison','forged-done','skipped-start','duplicate-native-B'}
+ALL_CASES=['positive','reflexive','wrong_p','wrong_O','wrong_slot','wrong_scope',
+    'refused','retired','missing_D','duplicate_missing_C','duplicate_full','stale_owner',
+    'false_guard','wrong_factor_goal','reachback_true','reachback_false',
+    'stale-completed-product','duplicate-stale-product','forged-product','forged-bad-proof',
+    'forged-after-registration','duplicate-product','duplicate-B-old-invocation',
+    'retired-owner','wrong-product-role','wrong-product-slot','wrong-product-goal',
+    'wrong-native-path','forged-done','old-factor-on-active-slot','wrong-context',
+    'wrong-sign','wrong-coalition','wrong-bound','incomplete-comparison','skipped-start',
+    'duplicate-native-B','budget-disposition','cancelled','retry-refused',
+    'wrong-manifest','stale-generation','wrong-owner-generation','seal-probe']
+def native_start(case,plan):
+    # Actual typed NLeaf captures, not constant positive machine. Mutants are
+    # explicit candidates. Never represent h128 as h0: the reflexive specimen
+    # tests a B0 premise in the fixed h84 machine independently of h128 proof.
+    g='ng(h0,B,ABCD,pos,t,B0)'; j='BCD'; bound='d1'
+    if case in ('wrong_p','wrong_O','reflexive'):g=plan['adverse']['cases'][case]['nativeGoal']
+    if case=='wrong-context':g='ng(hOther,B,ABCD,pos,t,B0)'
+    if case=='wrong-sign':g='ng(h0,B,ABCD,neg,t,B0)'
+    if case=='wrong-coalition':j='ACD'
+    if case=='wrong-bound':bound='d0'
+    if case=='forged-done':return typed(DONE,'NMachine')
+    captures=','.join(hole(a) for a in 'bcd')
+    if case=='skipped-start':return typed('ckB('+captures+')','NMachine')
+    return typed(f'go({g},{j},d0,{bound},{captures})','NMachine')
+
+def attempt(plan,case,inv='new',retry=False):
+    active=scope(plan,inv); old=scope(plan,'old')
+    producer_scope=old if case in ('stale-completed-product','duplicate-stale-product') else active
+    producer_inv='old' if producer_scope==old else inv
+    j=logical_job(plan)
+    input_proofs=plan.get('input_proofs',PROOFS);input_bodies=plan.get('input_bodies',BODIES);input_depths=plan.get('input_depths',[1,1,1])
+    def diag(reason):return emit('diagnostic',[active,inv,reason])
+    def scoped_terminal(status):return emit('terminal',[active,inv,'All','BCD',133,status])
+    def fields(prefix):return ','.join('@'+prefix+n for n in ('phase','scope','inv','goal','role','slot','proof','generation','seal'))
+    def raw(prefix):return ','.join(prefix+n for n in ('phase','scope','inv','goal','role','slot','proof','generation','seal'))
+    # Registry holds an unforgeable private invocation name, never a self-labelled
+    # proof. Rho name *seal is passed only by the actual guarded producer.
+    empty=f'registry!("open",{q(producer_scope)},{q(producer_inv)},133,"All","BCD", -1, 0, *seal)'
+    inp=[]
+    for i,a in enumerate('BCD'):
+        if case=='missing_D' and a=='D' or case=='duplicate_missing_C' and a=='C':continue
+        st=NONOK[case] if case in NONOK and a=='C' else 'Ok'
+        fscope=old if case in ('wrong_scope','old-factor-on-active-slot') and a=='B' else producer_scope
+        slot='B' if case=='wrong_slot' and a=='C' else a
+        goal=134 if case=='wrong_factor_goal' and a=='C' else GOALS[i]
+        vals=[st,fscope,producer_inv,'APBy',slot,goal,input_proofs[i] if st=='Ok' else -1,input_bodies[i] if st=='Ok' else -1,input_depths[i] if st=='Ok' else -1,1 if case=='stale-generation' and a=='C' else 0]
+        term=plan['leaves'][i]
+        if case in ('wrong-native-path','false_guard') and a=='C':term=term.replace('ed(C1,B0)','ed(C1,C0)')
+        if case=='incomplete-comparison' and a=='B':term=term.replace('c2(sf(B0),ed(B1,B0))','c1(sf(B0))')
+        if case=='duplicate-native-B' and a=='C':term=plan['leaves'][0]
+        message=f'in{a}!('+','.join(map(q,vals))+')'
+        if st=='Ok':message+=f' | leaf{a}!({typed(term,"NLeaf")})'
+        inp.append(message)
+        if case in ('duplicate_missing_C','duplicate_full') and a=='B':inp.append(message)
+        if case=='duplicate-B-old-invocation' and a=='B':inp.append(f'oldB!({q(old)},158)')
+    inputs=' |\n  '.join(inp)
+    bind=' &\n       '.join(f'@st{a},@sc{a},@iv{a},@role{a},@slot{a},@g{a},@pr{a},@id{a},@d{a},@gen{a} <- in{a}' for a in 'BCD')
+    meta=' and '.join(f'sc{a} == {q(producer_scope)} and iv{a} == {q(producer_inv)} and role{a} == "APBy" and slot{a} == {q(a)} and g{a} == {GOALS[i]} and gen{a} == 0' for i,a in enumerate('BCD'))
+    good=' and '.join(f'st{a} == "Ok"' for a in 'BCD')
+    fields_ok=' and '.join(f'((st{a} == "Ok" and pr{a} == {input_proofs[i]} and id{a} == {input_bodies[i]} and d{a} == {input_depths[i]}) or ((st{a} == "Refused" or st{a} == "Retired" or st{a} == "Budget" or st{a} == "Cancelled") and pr{a} == -1 and id{a} == -1 and d{a} == -1))' for i,a in enumerate('BCD'))
+    # Exact product offer (with actual private seal only after successful rule).
+    role='One' if case=='wrong-product-role' else 'All'
+    slot='B' if case=='wrong-product-slot' else 'BCD'
+    goal=132 if case=='wrong-product-goal' else 133
+    proof=158 if case=='forged-bad-proof' else 201
+    fake=case in ('forged-product','forged-bad-proof','forged-after-registration')
+    token='*fakeSeal' if fake else '*seal'
+    offer=f'product!("Ok",{q(producer_scope)},{q(producer_inv)},"{role}","{slot}",{goal},{proof},{1 if case=="wrong-owner-generation" else 0},{token})'
+    if case in ('duplicate-product','duplicate-stale-product'):offer=f'{offer} | {offer}'
+    if case in ('stale_owner','retired-owner'):
+        offer=f'''for ({fields('t')} <- registry) {{
+          registry!("retired",tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) |
+          {emit('retirement',[producer_scope,producer_inv,'physical-attempt'])} | {offer}
+        }}'''
+    terminal='Nil'
+    # In these deterministic case inputs there is at most one non-Ok factor;
+    # retain the required *logical* work token, retire this physical attempt,
+    # and explicitly scope its non-W terminal. Independent owner retry only
+    # available for the explicit retry-refused case.
+    for status in reversed(list(NONOK.values())):
+        wake=f' | retrySignal!({q(j)},{q(inv)},"Refused")' if retry and status=='Refused' else ''
+        branch=f'''for ({fields('t')} <- registry & @required <- needed) {{
+              if (required == {q(j)} and tphase == "open" and tscope == {q(active)} and tinv == {q(inv)} and
+                  tgoal == 133 and trole == "All" and tslot == "BCD" and tproof == -1 and tgeneration == 0) {{
+                registry!("retired",tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) |
+                needed!(required) | {list_emit('retained',['required','tscope','tinv',q(status)])} |
+                {scoped_terminal(status)}{wake}
+              }} else {{ registry!({raw('t')}) | needed!(required) | {diag('non-ok-retirement-rejected')} }}
+            }}'''
+        terminal=f'if ('+' or '.join(f'st{a} == "{status}"' for a in 'BCD')+f') {{ {branch} }} else {{ {terminal} }}'
+    allterm=typed(plan['allterm']); oneterm=typed(plan['oneterm'])
+    manifest=typed(plan['manifest'] if case!='wrong-manifest' else plan['manifest'].replace(',1)',',0)'))
+    if case in ('forged-product','forged-bad-proof'):
+        producer=offer # no actual native guard, no All, no capability, never W
+    else:
+        slotfill=[typed(f'slot(keyMember({a}),r({hole("pr"+a)}),r({n}))') for a,n in zip('BCD',[199,198,197])]
+        start=native_start(case,plan)
+        producer=f'''{inputs} |
+  for ({bind}) {{
+    if ({meta} and {fields_ok}) {{
       if ({good}) {{
-        // Native typed, guarded, consuming join; D must satisfy exact independent expected term.
-        for (@{typed("${b}")} <- leafB &
-             @{typed("${c}")} <- leafC &
-             @{typed("${d}")} <- leafD where d matches ({typed(fs[2]["term"])})) {{
-          if ({exact}) {{
-            sD!({slotD}) | sC!({slotC}) | sB!({slotB}) |
-            productReady!(depB,depC,depD)
-          }} else {{ @"p3r1meter/cfl/terminal"!("invalid-factor") }}
+        for (@{typed(hole('b'),'NLeaf')} <- leafB &
+             @{typed(hole('c'),'NLeaf')} <- leafC &
+             @{typed(hole('d'),'NLeaf')} <- leafD) {{
+          machine!({start}) |
+          for (@{typed(hole('m'),'NMachine')} <- machine where
+               m matches (<||> <||> <||> <||> {typed(DONE,'NMachine')})) {{
+            {emit('guard',[producer_scope,producer_inv,'checked','h0','B0','BCD','B1','C1','D1'])} |
+            checkedInput!(scB,ivB,prB,prC,prD,dB,dC,dD) |
+            sB!({slotfill[0]}) | sC!({slotfill[1]}) | sD!({slotfill[2]})
+          }}
         }}
-      }} else {{
-        if ({retired}) {{ @"p3r1meter/cfl/terminal"!("retired") }}
-        else {{ if ({refused}) {{ @"p3r1meter/cfl/terminal"!("refused") }}
-               else {{ @"p3r1meter/cfl/terminal"!("invalid-status") }} }}
-      }}
-    }} else {{ @"p3r1meter/cfl/terminal"!("misbound-result") }}
+      }} else {{ {terminal} }}
+    }} else {{ {diag('misbound-factor')} }}
   }} |
-  // All introduction: exact ordered three slot bodies, then the product record.
-  for (@{typed(e_slot(e,0))} <- sB &
-       @{typed(e_slot(e,1))} <- sC &
-       @{typed(e_slot(e,2))} <- sD &
-       @db,@dc,@dd <- productReady) {{
-    allTerm!({p}) | witnessReady!(db,dc,dd)
+  for (@{typed(plan['slots'][0])} <- sB &
+       @{typed(plan['slots'][1])} <- sC &
+       @{typed(plan['slots'][2])} <- sD &
+       @checkedScope,@checkedInv,@pb,@pc,@pd,@db,@dc,@dd <- checkedInput &
+       {fields('r')} <- registry) {{
+    if (rphase == "open" and checkedScope == {q(producer_scope)} and checkedInv == {q(producer_inv)} and rscope == checkedScope and rinv == checkedInv and
+         pb == 158 and pc == 177 and pd == 196 and db == 1 and dc == 1 and dd == 1 and
+         rgeneration == 0 and rgoal == 133 and rrole == "All" and rslot == "BCD" and rproof == -1) {{
+      registry!("completed",checkedScope,checkedInv,133,"All","BCD",201,0,rseal) |
+      {emit('product-completed',[producer_scope,producer_inv,'All','BCD',133,201])} |
+      allTerm!({allterm}) | {offer}
+    }} else {{ registry!({raw('r')}) | {diag('product-completion-rejected')} }}
+  }}'''
+    # One independent expected acceptance, including phase, registry and the
+    # name only actual guarded path may place in an offer. Invalid offers
+    # never consume an actual All or the logical required token.
+    return f'''// R02 physical attempt {inv}; fixed graph h84 and exact current installed theory.
+new inB,inC,inD,oldB,product,registry,checkedInput,permit,finalPermit,seal,fakeSeal,
+    leafB : CProofSlice, leafC : CProofSlice, leafD : CProofSlice,
+    machine : CProofSlice, sB : CProofSlice, sC : CProofSlice, sD : CProofSlice,
+    allTerm : CProofSlice, oneTerm : CProofSlice, manifestTerm : CProofSlice in {{
+  {empty} |
+  {producer} |
+  for (@status,@sc,@iv,@role,@slot,@g,@pr,@generation,@offeredSeal <- product &
+       {fields('r')} <- registry) {{
+    if (status == "Ok" and sc == {q(active)} and iv == {q(inv)} and role == "All" and slot == "BCD" and
+        g == 133 and pr == 201 and generation == 0 and rphase == "completed" and
+        rscope == sc and rinv == iv and rgoal == g and rrole == role and rslot == slot and
+        rproof == pr and rgeneration == generation and rseal == offeredSeal) {{
+      registry!("verified",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) |
+      permit!(sc,iv,offeredSeal)
+    }} else {{ registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | {diag('product-rejected')} }}
   }} |
-  // One introduction is gated by independent outer expected W(h,min J,I;+t,...).
-  for (@{typed(f'all(r({e["box_goal"]}),r({sb}))')} <- allTerm &
-       @{typed("${og}")} <- claim &
-       @dB,@dC,@dD <- witnessReady &
-       @generation <- owner) {{
-    if (generation == 0) {{
-      if ({typed("${og}")} == {typed(e["outer_term"])}) {{
-        oneTerm!({w}) |
-        // Strict later is independent of AP (reflexive AP is legal). Max is computed in CFL.
-        if (dB > {e["target"]} && dC > {e["target"]} && dD > {e["target"]}) {{
-          if (dB >= dC && dB >= dD) {{ maxReady!(dB) }}
-          else {{ if (dC >= dD) {{ maxReady!(dC) }} else {{ maxReady!(dD) }} }}
-        }} else {{ @"p3r1meter/cfl/terminal"!("not-strict") }}
-      }} else {{ @"p3r1meter/cfl/terminal"!("wrong-outer-goal") }}
-    }} else {{ @"p3r1meter/cfl/terminal"!("retired-owner") }}
+  for (@{allterm} <- allTerm & @sc,@iv,@cap <- permit) {{
+    oneTerm!({oneterm}) | manifestTerm!({manifest}) | finalPermit!(sc,iv,cap)
   }} |
-  for (@computed <- maxReady) {{
-    if (computed == {e["M"]}) {{ manifestTerm!({manifest}) }}
-    else {{ @"p3r1meter/cfl/terminal"!("wrong-M") }}
-  }} |
-  // Checked terminal extraction consumes the actual assembled One and Manifest, and discharges
-  // required work only at this accepted milestone. Proof observation is NOT a consensus decision.
-  for (@{typed(f'one(r({e["outer_goal"]}),0,r({e["product_ref"]}))')} <- oneTerm &
-       @{mpat} <- manifestTerm &
-       @requiredScope <- needed) {{
-    if (requiredScope == {scope} && h == {e["h"]} && target == {e["target"]} &&
-        anchor == {e["anchor"]} && tupleRef == {e["tuple_ref"]} && wref == {e["w"]} && mdepth == {e["M"]}) {{
-      @"p3r1meter/cfl/observation"!([requiredScope,h,target,"BCD",anchor,tupleRef,wref,mdepth])
-    }} else {{ needed!(requiredScope) | @"p3r1meter/cfl/terminal"!("bad-manifest") }}
+  // The required logical token is consumed ONLY on exact strict terminal,
+  // coupled to the same active registry and actual typed One/Manifest.
+  for (@{oneterm} <- oneTerm &
+       @{typed('manifest(r('+hole('h:Int')+'),'+hole('target:Int')+',BCD,i('+hole('anchor:Int')+'),r('+hole('tupleRef:Int')+'),r('+hole('wref:Int')+'),'+hole('mdepth:Int')+')')} <- manifestTerm &
+       @sc,@iv,@cap <- finalPermit &
+       {fields('r')} <- registry &
+       @job <- needed) {{
+    if (job == {q(j)} and sc == {q(active)} and iv == {q(inv)} and rphase == "verified" and
+        rscope == sc and rinv == iv and rgoal == 133 and rrole == "All" and rslot == "BCD" and
+        rproof == 201 and rgeneration == 0 and rseal == cap and
+        h == 84 and target == 0 and anchor == 0 and tupleRef == 206 and wref == 202 and mdepth == 1) {{
+      {list_emit('observation',['sc','h','target','"BCD"','anchor','tupleRef','wref','mdepth'])} |
+      {list_emit('discharged',['job','sc','iv'])}
+    }} else {{ registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | needed!(job) | {list_emit('retained',['job','sc','iv','"InvalidStrict"'])} | {diag('strict-terminal-rejected')} }}
   }}
+}}'''
+def program(plan,case):
+    plan=case_plan(plan,case)
+    if case=='seal-probe':
+        return f'''new seal,fakeSeal,same,different in {{
+  same!(*seal,*seal) | different!(*seal,*fakeSeal) |
+  for (@x,@y <- same) {{ if (x == y) {{ @"{PREFIX}seal-probe"!([0,true]) }} else {{ @"{PREFIX}seal-probe"!([0,false]) }} }} |
+  for (@x,@y <- different) {{ if (x == y) {{ @"{PREFIX}seal-probe"!([1,true]) }} else {{ @"{PREFIX}seal-probe"!([1,false]) }} }}
 }}
 '''
-
-def e_slot(e,i):
-    f=e['factors'][i]; next_ref=e['slots'][i+1] if i<2 else e['nil_ref']
-    return f'slot({i+1},r({f["proof"]}),r({next_ref}))'
-
-def install():
-    theory=(F/'CProofSlice.theory').read_bytes()
-    return f'''new install(`rho:f1r3lang:theory:install`), ack in {{
-  install!("CProofSlice","{theory.hex()}".hexToBytes(), *ack) |
-  for (@x <- ack) {{ @"p3r1meter/cfl/install"!(x) }}
+    if case in ('reachback_true','reachback_false'):
+        good=case=='reachback_true'
+        return f'''new s : CProofSlice, t : CProofSlice in {{
+ s!({typed('r(84)','Ref')}) | t!({typed('item(0,r(84))' if good else 'item(0,r(85))')}) |
+ for (@{typed(hole('r'),'Ref')} <- s) {{
+   for (@{typed(hole('term'))} <- t where term matches ({typed('item(0,'+hole('r')+')')})) {{
+     @"{PREFIX}reachback"!(true)
+   }}
+ }}
+}}'''
+    j=logical_job(plan)
+    body=attempt(plan,'refused','new',True) if case=='retry-refused' else attempt(plan,case)
+    retry=''
+    if case=='retry-refused':
+        retry=f''' |
+ for (@job,@oldInv,@status <- retrySignal) {{
+   if (job == {q(j)} and oldInv == "new" and status == "Refused") {{
+     {emit('retry',[j,'new','retry','Refused'])} |
+     {attempt(plan,'positive','retry')}
+   }}
+ }}'''
+    return f'''new needed,retrySignal in {{
+ needed!({q(j)}) | {body}{retry}
 }}
 '''
-
+def spec(ch,vals,indexed=False):return dict(channel=PREFIX+ch,expect=vals,indexed=indexed)
+def expectations(plan,case):
+    plan=case_plan(plan,case)
+    inv='retry' if case=='retry-refused' else 'new'
+    a=scope(plan,inv); old=scope(plan,'old'); j=logical_job(plan)
+    accepted=case in ('positive','duplicate_full','duplicate-product','duplicate-B-old-invocation','retry-refused')
+    sc=old if case in ('stale-completed-product','duplicate-stale-product') else a
+    piv='old' if sc==old else inv
+    guards=case not in MACHINE_CASES|set(NONOK)|{'missing_D','duplicate_missing_C','forged-product','forged-bad-proof','wrong_scope','wrong_slot','wrong_factor_goal','old-factor-on-active-slot','stale-generation','reachback_true','reachback_false','seal-probe'}
+    diag='misbound-factor' if case in ('wrong_scope','wrong_slot','wrong_factor_goal','old-factor-on-active-slot','stale-generation') else (
+        'product-rejected' if case in ('stale-completed-product','duplicate-stale-product','forged-product','forged-bad-proof','forged-after-registration','wrong-product-role','wrong-product-slot','wrong-product-goal','stale_owner','retired-owner','wrong-owner-generation') else (
+        'strict-terminal-rejected' if case=='wrong-manifest' else None))
+    term=NONOK.get(case) if case!='retry-refused' else 'Refused'
+    terminal=[[scope(plan,'new'),'new','All','BCD',133,term]] if term else []
+    return [spec('observation',[[a,84,0,'BCD',0,206,202,1]] if accepted else []),
+            spec('guard',[[sc,piv,'checked','h0','B0','BCD','B1','C1','D1']] if guards else []),
+            spec('product-completed',[[sc,piv,'All','BCD',133,201]] if guards else []),
+            spec('terminal',terminal),
+            spec('retained',[[j,scope(plan,'new'),'new',term or 'InvalidStrict']] if term or case=='wrong-manifest' else []),
+            spec('diagnostic',[[scope(plan,'new'),'new',diag]] if diag else []),
+            spec('retirement',[[sc,piv,'physical-attempt']] if case in ('stale_owner','retired-owner') else []),
+            spec('discharged',[[j,a,inv]] if accepted else []),
+            spec('retry',[[j,'new','retry','Refused']] if case=='retry-refused' else []),
+            spec('reachback',[True] if case=='reachback_true' else []),
+            spec('seal-probe',[[0,True],[1,False]] if case=='seal-probe' else [],indexed=True)]
+def write_case(name,source,checks):
+    DEST.mkdir(exist_ok=True)
+    (DEST/(name+'.rho')).write_text(source)
+    d={'label':'dev2-r02-'+name,'steps':[
+        {'install':'CProofSlice','path':'../../theories/CProofSlice.theory','observation':PREFIX+'install','expect':{'accepted':THEORY_ID}},
+        {'path':name+'.rho','observations':checks}]}
+    (DEST/(name+'.json')).write_text(json.dumps(d,indent=2)+'\n')
 def main():
-    GEN.mkdir(exist_ok=True)
-    (GEN/'install.rho').write_text(install())
-    manifest={}
-    for name,doc,e,c in cases():
-        (GEN/f'{name}.rho').write_text(specialize(e,c))
-        (GEN/f'{name}.json').write_text(json.dumps({'table':doc,'caller':e,'input':c},sort_keys=True,indent=2)+'\n')
-        diag={'reflexive':'not-strict','wrong_p':'wrong-outer-goal','wrong_O':'wrong-outer-goal','wrong_slot':'misbound-result','wrong_scope':'misbound-result','refused':'refused','retired':'retired','stale_owner':'retired-owner','wrong_factor_goal':'misbound-result'}.get(name)
-        obs=[e['scope'],e['h'],e['target'],'BCD',e['anchor'],e['tuple_ref'],e['w'],e['M']] if name in ('positive','duplicate_full') else None
-        manifest[name]={'observation':obs,'terminal':diag,'status':'EXPECTED_ONLY','table_sha256':digest(doc),'max_record_bytes':max(map(len,doc['records'].values()))}
-    for good in (True,False):
-        name='reachback_true' if good else 'reachback_false'
-        source=f'''new s : CProofSlice, t : CProofSlice in {{
-  s!({typed('r(84)','Ref')}) |
-  t!({typed('item(0,r(84))' if good else 'item(0,r(85))')}) |
-  for (@{typed('${r}','Ref')} <- s) {{
-    for (@{typed('${term}')} <- t where term matches ({typed('item(0,${r})')})) {{
-      @"p3r1meter/cfl/reachback"!(true)
-    }}
-  }}
-}}
-'''
-        (GEN/f'{name}.rho').write_text(source)
-        manifest[name]={'observation':None,'terminal':None,'reachback':good,'status':'EXPECTED_ONLY'}
-    (GEN/'expected.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
-    print(f'{len(manifest)} closed CFL source cases; external AP checks performed; native results NOT RUN')
+    ap=argparse.ArgumentParser();ap.add_argument('--dev1-root',type=Path,default=ROOT.parent);args=ap.parse_args()
+    plan=load_plan(args.dev1_root)
+    for n in ALL_CASES:write_case(n,program(plan,n),expectations(plan,n))
+    # Install source is generated from the exact authoritative theory, never
+    # historical R01 fixture bytes. Runner manifests additionally demand exact ID.
+    data=(plan['dev1']/'theories/CProofSlice.theory').read_bytes()
+    (DEST/'install.rho').write_text(f'new install(`rho:f1r3lang:theory:install`), ack in {{ install!("CProofSlice","{data.hex()}".hexToBytes(), *ack) | for (@r <- ack) {{ @"{PREFIX}install"!(r) }} }}\n')
+    (DEST/'adverse-records.json').write_text(json.dumps(plan['adverse'],indent=2)+'\n')
+    (DEST/'binding.json').write_text(json.dumps(dict(Dev1=DEV1_HEAD,Dev4Reference=DEV4_HEAD,sourceSHA256=THEORY_SHA,theoryID=THEORY_ID,table=TABLE,job=logical_job(plan),scope={i:scope(plan,i) for i in ('new','old','retry')},fixture=plan['shared'],status='EXPECTED_ONLY'),indent=2)+'\n')
+    print(len(ALL_CASES),'R02 CFL source/manifest candidates; native NOT RUN')
 if __name__=='__main__':main()

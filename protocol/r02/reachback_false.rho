@@ -1,0 +1,8 @@
+new s : CProofSlice, t : CProofSlice in {
+ s!(CProofSlice:Ref`r(84)`) | t!(CProofSlice:Rec`item(0,r(85))`) |
+ for (@CProofSlice:Ref`${r}` <- s) {
+   for (@CProofSlice:Rec`${term}` <- t where term matches (CProofSlice:Rec`item(0,${r})`)) {
+     @"p3r1meter/cfl-r02/reachback"!(true)
+   }
+ }
+}
