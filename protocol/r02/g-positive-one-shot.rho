@@ -1,0 +1,515 @@
+// One-shot stage-local R02 diagnostic of the historical Dev3 R01 G prefix.
+new ready,finish,state0,state1,state2,state3,state4,state5,state6,deliver0,ack0,deliver1,ack1,deliver2,ack2,deliver3,ack3,deliver4,ack4,deliver5,ack5 in {
+ state0!(false,false,false,false,false,false,false) |
+  // Same checked transition, fresh stage-local input and state channels.
+  for (@idx,@kind,@actor,@body,@author,@depth,@parents <- deliver0 &
+       @b0,@c0,@d0,@b1,@c1,@d1,@started <- state0) {
+    match body {
+      "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 0 and parents == []) {
+          if (b0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (true and c0 and d0 and b1 and c1 and d1 and started == false) {
+              state1!(true,c0,d0,b1,c1,d1,true) | ready!(true) | ack0!(true)
+            } else { state1!(true,c0,d0,b1,c1,d1,started) | ack0!(true) }
+          } else { state1!(b0,c0,d0,b1,c1,d1,started) | ack0!(true) }
+        } else { state1!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack0!(false) }
+      }
+      "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (c0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and true and d0 and b1 and c1 and d1 and started == false) {
+              state1!(b0,true,d0,b1,c1,d1,true) | ready!(true) | ack0!(true)
+            } else { state1!(b0,true,d0,b1,c1,d1,started) | ack0!(true) }
+          } else { state1!(b0,c0,d0,b1,c1,d1,started) | ack0!(true) }
+        } else { state1!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack0!(false) }
+      }
+      "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (d0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and true and b1 and c1 and d1 and started == false) {
+              state1!(b0,c0,true,b1,c1,d1,true) | ready!(true) | ack0!(true)
+            } else { state1!(b0,c0,true,b1,c1,d1,started) | ack0!(true) }
+          } else { state1!(b0,c0,d0,b1,c1,d1,started) | ack0!(true) }
+        } else { state1!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack0!(false) }
+      }
+      "60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (b1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and true and c1 and d1 and started == false) {
+              state1!(b0,c0,d0,true,c1,d1,true) | ready!(true) | ack0!(true)
+            } else { state1!(b0,c0,d0,true,c1,d1,started) | ack0!(true) }
+          } else { state1!(b0,c0,d0,b1,c1,d1,started) | ack0!(true) }
+        } else { state1!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack0!(false) }
+      }
+      "e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (c1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and true and d1 and started == false) {
+              state1!(b0,c0,d0,b1,true,d1,true) | ready!(true) | ack0!(true)
+            } else { state1!(b0,c0,d0,b1,true,d1,started) | ack0!(true) }
+          } else { state1!(b0,c0,d0,b1,c1,d1,started) | ack0!(true) }
+        } else { state1!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack0!(false) }
+      }
+      "c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (d1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and c1 and true and started == false) {
+              state1!(b0,c0,d0,b1,c1,true,true) | ready!(true) | ack0!(true)
+            } else { state1!(b0,c0,d0,b1,c1,true,started) | ack0!(true) }
+          } else { state1!(b0,c0,d0,b1,c1,d1,started) | ack0!(true) }
+        } else { state1!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack0!(false) }
+      }
+      _ => { state1!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack0!(false) }
+    }
+  } |
+  // Same checked transition, fresh stage-local input and state channels.
+  for (@idx,@kind,@actor,@body,@author,@depth,@parents <- deliver1 &
+       @b0,@c0,@d0,@b1,@c1,@d1,@started <- state1) {
+    match body {
+      "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 0 and parents == []) {
+          if (b0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (true and c0 and d0 and b1 and c1 and d1 and started == false) {
+              state2!(true,c0,d0,b1,c1,d1,true) | ready!(true) | ack1!(true)
+            } else { state2!(true,c0,d0,b1,c1,d1,started) | ack1!(true) }
+          } else { state2!(b0,c0,d0,b1,c1,d1,started) | ack1!(true) }
+        } else { state2!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack1!(false) }
+      }
+      "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (c0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and true and d0 and b1 and c1 and d1 and started == false) {
+              state2!(b0,true,d0,b1,c1,d1,true) | ready!(true) | ack1!(true)
+            } else { state2!(b0,true,d0,b1,c1,d1,started) | ack1!(true) }
+          } else { state2!(b0,c0,d0,b1,c1,d1,started) | ack1!(true) }
+        } else { state2!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack1!(false) }
+      }
+      "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (d0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and true and b1 and c1 and d1 and started == false) {
+              state2!(b0,c0,true,b1,c1,d1,true) | ready!(true) | ack1!(true)
+            } else { state2!(b0,c0,true,b1,c1,d1,started) | ack1!(true) }
+          } else { state2!(b0,c0,d0,b1,c1,d1,started) | ack1!(true) }
+        } else { state2!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack1!(false) }
+      }
+      "60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (b1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and true and c1 and d1 and started == false) {
+              state2!(b0,c0,d0,true,c1,d1,true) | ready!(true) | ack1!(true)
+            } else { state2!(b0,c0,d0,true,c1,d1,started) | ack1!(true) }
+          } else { state2!(b0,c0,d0,b1,c1,d1,started) | ack1!(true) }
+        } else { state2!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack1!(false) }
+      }
+      "e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (c1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and true and d1 and started == false) {
+              state2!(b0,c0,d0,b1,true,d1,true) | ready!(true) | ack1!(true)
+            } else { state2!(b0,c0,d0,b1,true,d1,started) | ack1!(true) }
+          } else { state2!(b0,c0,d0,b1,c1,d1,started) | ack1!(true) }
+        } else { state2!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack1!(false) }
+      }
+      "c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (d1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and c1 and true and started == false) {
+              state2!(b0,c0,d0,b1,c1,true,true) | ready!(true) | ack1!(true)
+            } else { state2!(b0,c0,d0,b1,c1,true,started) | ack1!(true) }
+          } else { state2!(b0,c0,d0,b1,c1,d1,started) | ack1!(true) }
+        } else { state2!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack1!(false) }
+      }
+      _ => { state2!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack1!(false) }
+    }
+  } |
+  // Same checked transition, fresh stage-local input and state channels.
+  for (@idx,@kind,@actor,@body,@author,@depth,@parents <- deliver2 &
+       @b0,@c0,@d0,@b1,@c1,@d1,@started <- state2) {
+    match body {
+      "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 0 and parents == []) {
+          if (b0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (true and c0 and d0 and b1 and c1 and d1 and started == false) {
+              state3!(true,c0,d0,b1,c1,d1,true) | ready!(true) | ack2!(true)
+            } else { state3!(true,c0,d0,b1,c1,d1,started) | ack2!(true) }
+          } else { state3!(b0,c0,d0,b1,c1,d1,started) | ack2!(true) }
+        } else { state3!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack2!(false) }
+      }
+      "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (c0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and true and d0 and b1 and c1 and d1 and started == false) {
+              state3!(b0,true,d0,b1,c1,d1,true) | ready!(true) | ack2!(true)
+            } else { state3!(b0,true,d0,b1,c1,d1,started) | ack2!(true) }
+          } else { state3!(b0,c0,d0,b1,c1,d1,started) | ack2!(true) }
+        } else { state3!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack2!(false) }
+      }
+      "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (d0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and true and b1 and c1 and d1 and started == false) {
+              state3!(b0,c0,true,b1,c1,d1,true) | ready!(true) | ack2!(true)
+            } else { state3!(b0,c0,true,b1,c1,d1,started) | ack2!(true) }
+          } else { state3!(b0,c0,d0,b1,c1,d1,started) | ack2!(true) }
+        } else { state3!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack2!(false) }
+      }
+      "60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (b1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and true and c1 and d1 and started == false) {
+              state3!(b0,c0,d0,true,c1,d1,true) | ready!(true) | ack2!(true)
+            } else { state3!(b0,c0,d0,true,c1,d1,started) | ack2!(true) }
+          } else { state3!(b0,c0,d0,b1,c1,d1,started) | ack2!(true) }
+        } else { state3!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack2!(false) }
+      }
+      "e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (c1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and true and d1 and started == false) {
+              state3!(b0,c0,d0,b1,true,d1,true) | ready!(true) | ack2!(true)
+            } else { state3!(b0,c0,d0,b1,true,d1,started) | ack2!(true) }
+          } else { state3!(b0,c0,d0,b1,c1,d1,started) | ack2!(true) }
+        } else { state3!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack2!(false) }
+      }
+      "c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (d1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and c1 and true and started == false) {
+              state3!(b0,c0,d0,b1,c1,true,true) | ready!(true) | ack2!(true)
+            } else { state3!(b0,c0,d0,b1,c1,true,started) | ack2!(true) }
+          } else { state3!(b0,c0,d0,b1,c1,d1,started) | ack2!(true) }
+        } else { state3!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack2!(false) }
+      }
+      _ => { state3!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack2!(false) }
+    }
+  } |
+  // Same checked transition, fresh stage-local input and state channels.
+  for (@idx,@kind,@actor,@body,@author,@depth,@parents <- deliver3 &
+       @b0,@c0,@d0,@b1,@c1,@d1,@started <- state3) {
+    match body {
+      "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 0 and parents == []) {
+          if (b0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (true and c0 and d0 and b1 and c1 and d1 and started == false) {
+              state4!(true,c0,d0,b1,c1,d1,true) | ready!(true) | ack3!(true)
+            } else { state4!(true,c0,d0,b1,c1,d1,started) | ack3!(true) }
+          } else { state4!(b0,c0,d0,b1,c1,d1,started) | ack3!(true) }
+        } else { state4!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack3!(false) }
+      }
+      "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (c0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and true and d0 and b1 and c1 and d1 and started == false) {
+              state4!(b0,true,d0,b1,c1,d1,true) | ready!(true) | ack3!(true)
+            } else { state4!(b0,true,d0,b1,c1,d1,started) | ack3!(true) }
+          } else { state4!(b0,c0,d0,b1,c1,d1,started) | ack3!(true) }
+        } else { state4!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack3!(false) }
+      }
+      "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (d0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and true and b1 and c1 and d1 and started == false) {
+              state4!(b0,c0,true,b1,c1,d1,true) | ready!(true) | ack3!(true)
+            } else { state4!(b0,c0,true,b1,c1,d1,started) | ack3!(true) }
+          } else { state4!(b0,c0,d0,b1,c1,d1,started) | ack3!(true) }
+        } else { state4!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack3!(false) }
+      }
+      "60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (b1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and true and c1 and d1 and started == false) {
+              state4!(b0,c0,d0,true,c1,d1,true) | ready!(true) | ack3!(true)
+            } else { state4!(b0,c0,d0,true,c1,d1,started) | ack3!(true) }
+          } else { state4!(b0,c0,d0,b1,c1,d1,started) | ack3!(true) }
+        } else { state4!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack3!(false) }
+      }
+      "e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (c1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and true and d1 and started == false) {
+              state4!(b0,c0,d0,b1,true,d1,true) | ready!(true) | ack3!(true)
+            } else { state4!(b0,c0,d0,b1,true,d1,started) | ack3!(true) }
+          } else { state4!(b0,c0,d0,b1,c1,d1,started) | ack3!(true) }
+        } else { state4!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack3!(false) }
+      }
+      "c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (d1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and c1 and true and started == false) {
+              state4!(b0,c0,d0,b1,c1,true,true) | ready!(true) | ack3!(true)
+            } else { state4!(b0,c0,d0,b1,c1,true,started) | ack3!(true) }
+          } else { state4!(b0,c0,d0,b1,c1,d1,started) | ack3!(true) }
+        } else { state4!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack3!(false) }
+      }
+      _ => { state4!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack3!(false) }
+    }
+  } |
+  // Same checked transition, fresh stage-local input and state channels.
+  for (@idx,@kind,@actor,@body,@author,@depth,@parents <- deliver4 &
+       @b0,@c0,@d0,@b1,@c1,@d1,@started <- state4) {
+    match body {
+      "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 0 and parents == []) {
+          if (b0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (true and c0 and d0 and b1 and c1 and d1 and started == false) {
+              state5!(true,c0,d0,b1,c1,d1,true) | ready!(true) | ack4!(true)
+            } else { state5!(true,c0,d0,b1,c1,d1,started) | ack4!(true) }
+          } else { state5!(b0,c0,d0,b1,c1,d1,started) | ack4!(true) }
+        } else { state5!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack4!(false) }
+      }
+      "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (c0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and true and d0 and b1 and c1 and d1 and started == false) {
+              state5!(b0,true,d0,b1,c1,d1,true) | ready!(true) | ack4!(true)
+            } else { state5!(b0,true,d0,b1,c1,d1,started) | ack4!(true) }
+          } else { state5!(b0,c0,d0,b1,c1,d1,started) | ack4!(true) }
+        } else { state5!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack4!(false) }
+      }
+      "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (d0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and true and b1 and c1 and d1 and started == false) {
+              state5!(b0,c0,true,b1,c1,d1,true) | ready!(true) | ack4!(true)
+            } else { state5!(b0,c0,true,b1,c1,d1,started) | ack4!(true) }
+          } else { state5!(b0,c0,d0,b1,c1,d1,started) | ack4!(true) }
+        } else { state5!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack4!(false) }
+      }
+      "60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (b1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and true and c1 and d1 and started == false) {
+              state5!(b0,c0,d0,true,c1,d1,true) | ready!(true) | ack4!(true)
+            } else { state5!(b0,c0,d0,true,c1,d1,started) | ack4!(true) }
+          } else { state5!(b0,c0,d0,b1,c1,d1,started) | ack4!(true) }
+        } else { state5!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack4!(false) }
+      }
+      "e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (c1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and true and d1 and started == false) {
+              state5!(b0,c0,d0,b1,true,d1,true) | ready!(true) | ack4!(true)
+            } else { state5!(b0,c0,d0,b1,true,d1,started) | ack4!(true) }
+          } else { state5!(b0,c0,d0,b1,c1,d1,started) | ack4!(true) }
+        } else { state5!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack4!(false) }
+      }
+      "c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (d1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and c1 and true and started == false) {
+              state5!(b0,c0,d0,b1,c1,true,true) | ready!(true) | ack4!(true)
+            } else { state5!(b0,c0,d0,b1,c1,true,started) | ack4!(true) }
+          } else { state5!(b0,c0,d0,b1,c1,d1,started) | ack4!(true) }
+        } else { state5!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack4!(false) }
+      }
+      _ => { state5!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack4!(false) }
+    }
+  } |
+  // Same checked transition, fresh stage-local input and state channels.
+  for (@idx,@kind,@actor,@body,@author,@depth,@parents <- deliver5 &
+       @b0,@c0,@d0,@b1,@c1,@d1,@started <- state5) {
+    match body {
+      "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 0 and parents == []) {
+          if (b0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (true and c0 and d0 and b1 and c1 and d1 and started == false) {
+              state6!(true,c0,d0,b1,c1,d1,true) | ready!(true) | ack5!(true)
+            } else { state6!(true,c0,d0,b1,c1,d1,started) | ack5!(true) }
+          } else { state6!(b0,c0,d0,b1,c1,d1,started) | ack5!(true) }
+        } else { state6!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack5!(false) }
+      }
+      "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (c0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and true and d0 and b1 and c1 and d1 and started == false) {
+              state6!(b0,true,d0,b1,c1,d1,true) | ready!(true) | ack5!(true)
+            } else { state6!(b0,true,d0,b1,c1,d1,started) | ack5!(true) }
+          } else { state6!(b0,c0,d0,b1,c1,d1,started) | ack5!(true) }
+        } else { state6!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack5!(false) }
+      }
+      "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 0 and parents == []) {
+          if (d0 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and true and b1 and c1 and d1 and started == false) {
+              state6!(b0,c0,true,b1,c1,d1,true) | ready!(true) | ack5!(true)
+            } else { state6!(b0,c0,true,b1,c1,d1,started) | ack5!(true) }
+          } else { state6!(b0,c0,d0,b1,c1,d1,started) | ack5!(true) }
+        } else { state6!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack5!(false) }
+      }
+      "60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3" => {
+        if (actor == "B" and author == "B" and kind == "G_CREATE_ACCEPT" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (b1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and true and c1 and d1 and started == false) {
+              state6!(b0,c0,d0,true,c1,d1,true) | ready!(true) | ack5!(true)
+            } else { state6!(b0,c0,d0,true,c1,d1,started) | ack5!(true) }
+          } else { state6!(b0,c0,d0,b1,c1,d1,started) | ack5!(true) }
+        } else { state6!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack5!(false) }
+      }
+      "e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41" => {
+        if (actor == "B" and author == "C" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (c1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and true and d1 and started == false) {
+              state6!(b0,c0,d0,b1,true,d1,true) | ready!(true) | ack5!(true)
+            } else { state6!(b0,c0,d0,b1,true,d1,started) | ack5!(true) }
+          } else { state6!(b0,c0,d0,b1,c1,d1,started) | ack5!(true) }
+        } else { state6!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack5!(false) }
+      }
+      "c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6" => {
+        if (actor == "B" and author == "D" and kind == "G_ARRIVE" and depth == 1 and parents == ["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"] and b0 and c0 and d0) {
+          if (d1 == false) {
+            @"p3r1meter/cfl/g-accepted"!([idx,body]) |
+            if (b0 and c0 and d0 and b1 and c1 and true and started == false) {
+              state6!(b0,c0,d0,b1,c1,true,true) | ready!(true) | ack5!(true)
+            } else { state6!(b0,c0,d0,b1,c1,true,started) | ack5!(true) }
+          } else { state6!(b0,c0,d0,b1,c1,d1,started) | ack5!(true) }
+        } else { state6!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack5!(false) }
+      }
+      _ => { state6!(b0,c0,d0,b1,c1,d1,started) | @"p3r1meter/cfl/g-refused"!(idx) | ack5!(false) }
+    }
+  } |
+ deliver0!(1,"G_CREATE_ACCEPT","B","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","B",0,[]) | for (_ <- ack0) { deliver1!(13,"G_ARRIVE","B","0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","C",0,[]) | for (_ <- ack1) { deliver2!(19,"G_ARRIVE","B","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b","D",0,[]) | for (_ <- ack2) { deliver3!(25,"G_CREATE_ACCEPT","B","60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3","B",1,["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"]) | for (_ <- ack3) { deliver4!(37,"G_ARRIVE","B","e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41","C",1,["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"]) | for (_ <- ack4) { deliver5!(50,"G_ARRIVE","B","c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6","D",1,["0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496","231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b","ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"]) | for (_ <- ack5) { finish!(true) } } } } } } |
+ for (_ <- finish & @b0,@c0,@d0,@b1,@c1,@d1,@started <- state6) {
+   state6!(b0,c0,d0,b1,c1,d1,started) |
+   if (started) { @"p3r1meter/cfl/g-status"!("ready") }
+   else { @"p3r1meter/cfl/g-status"!("pending") }
+ } |
+ for (_ <- ready) {
+new needed,retrySignal in {
+ needed!("556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d") | // R02 physical attempt new; fixed graph h84 and exact current installed theory.
+new inB,inC,inD,oldB,product,registry,checkedInput,permit,finalPermit,seal,fakeSeal,
+    leafB : CProofSlice, leafC : CProofSlice, leafD : CProofSlice,
+    machine : CProofSlice, sB : CProofSlice, sC : CProofSlice, sD : CProofSlice,
+    allTerm : CProofSlice, oneTerm : CProofSlice, manifestTerm : CProofSlice in {
+  registry!("open","9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new",133,"All","BCD", -1, 0, *seal) |
+  inB!("Ok","9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","APBy","B",134,158,10,1,0) | leafB!(CProofSlice:NLeaf`lf(ng(h0,B,BCD,pos,t,B0),B1,ed(B1,B0),c2(sf(B0),ed(B1,B0)))`) |
+  inC!("Ok","9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","APBy","C",159,177,11,1,0) | leafC!(CProofSlice:NLeaf`lf(ng(h0,C,BCD,pos,t,B0),C1,ed(C1,B0),c1(sf(B0)))`) |
+  inD!("Ok","9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","APBy","D",178,196,12,1,0) | leafD!(CProofSlice:NLeaf`lf(ng(h0,D,BCD,pos,t,B0),D1,ed(D1,B0),c1(sf(B0)))`) |
+  for (@stB,@scB,@ivB,@roleB,@slotB,@gB,@prB,@idB,@dB,@genB <- inB &
+       @stC,@scC,@ivC,@roleC,@slotC,@gC,@prC,@idC,@dC,@genC <- inC &
+       @stD,@scD,@ivD,@roleD,@slotD,@gD,@prD,@idD,@dD,@genD <- inD) {
+    if (scB == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and ivB == "new" and roleB == "APBy" and slotB == "B" and gB == 134 and genB == 0 and scC == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and ivC == "new" and roleC == "APBy" and slotC == "C" and gC == 159 and genC == 0 and scD == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and ivD == "new" and roleD == "APBy" and slotD == "D" and gD == 178 and genD == 0 and ((stB == "Ok" and prB == 158 and idB == 10 and dB == 1) or ((stB == "Refused" or stB == "Retired" or stB == "Budget" or stB == "Cancelled") and prB == -1 and idB == -1 and dB == -1)) and ((stC == "Ok" and prC == 177 and idC == 11 and dC == 1) or ((stC == "Refused" or stC == "Retired" or stC == "Budget" or stC == "Cancelled") and prC == -1 and idC == -1 and dC == -1)) and ((stD == "Ok" and prD == 196 and idD == 12 and dD == 1) or ((stD == "Refused" or stD == "Retired" or stD == "Budget" or stD == "Cancelled") and prD == -1 and idD == -1 and dD == -1))) {
+      if (stB == "Ok" and stC == "Ok" and stD == "Ok") {
+        for (@CProofSlice:NLeaf`${b}` <- leafB &
+             @CProofSlice:NLeaf`${c}` <- leafC &
+             @CProofSlice:NLeaf`${d}` <- leafD) {
+          machine!(CProofSlice:NMachine`go(ng(h0,B,ABCD,pos,t,B0),BCD,d0,d1,${b},${c},${d})`) |
+          for (@CProofSlice:NMachine`${m}` <- machine where
+               m matches (<||> <||> <||> <||> CProofSlice:NMachine`done(h0,B0,BCD,B1,C1,D1)`)) {
+            @"p3r1meter/cfl-r02/guard"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","checked","h0","B0","BCD","B1","C1","D1"]) |
+            checkedInput!(scB,ivB,prB,prC,prD,dB,dC,dD) |
+            sB!(CProofSlice:Rec`slot(keyMember(B),r(${prB}),r(199))`) | sC!(CProofSlice:Rec`slot(keyMember(C),r(${prC}),r(198))`) | sD!(CProofSlice:Rec`slot(keyMember(D),r(${prD}),r(197))`)
+          }
+        }
+      } else { if (stB == "Refused" or stC == "Refused" or stD == "Refused") { for (@tphase,@tscope,@tinv,@tgoal,@trole,@tslot,@tproof,@tgeneration,@tseal <- registry & @required <- needed) {
+              if (required == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and tphase == "open" and tscope == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and tinv == "new" and
+                  tgoal == 133 and trole == "All" and tslot == "BCD" and tproof == -1 and tgeneration == 0) {
+                registry!("retired",tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) |
+                needed!(required) | @"p3r1meter/cfl-r02/retained"!([required,tscope,tinv,"Refused"]) |
+                @"p3r1meter/cfl-r02/terminal"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","All","BCD",133,"Refused"])
+              } else { registry!(tphase,tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) | needed!(required) | @"p3r1meter/cfl-r02/diagnostic"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","non-ok-retirement-rejected"]) }
+            } } else { if (stB == "Retired" or stC == "Retired" or stD == "Retired") { for (@tphase,@tscope,@tinv,@tgoal,@trole,@tslot,@tproof,@tgeneration,@tseal <- registry & @required <- needed) {
+              if (required == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and tphase == "open" and tscope == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and tinv == "new" and
+                  tgoal == 133 and trole == "All" and tslot == "BCD" and tproof == -1 and tgeneration == 0) {
+                registry!("retired",tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) |
+                needed!(required) | @"p3r1meter/cfl-r02/retained"!([required,tscope,tinv,"Retired"]) |
+                @"p3r1meter/cfl-r02/terminal"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","All","BCD",133,"Retired"])
+              } else { registry!(tphase,tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) | needed!(required) | @"p3r1meter/cfl-r02/diagnostic"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","non-ok-retirement-rejected"]) }
+            } } else { if (stB == "Budget" or stC == "Budget" or stD == "Budget") { for (@tphase,@tscope,@tinv,@tgoal,@trole,@tslot,@tproof,@tgeneration,@tseal <- registry & @required <- needed) {
+              if (required == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and tphase == "open" and tscope == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and tinv == "new" and
+                  tgoal == 133 and trole == "All" and tslot == "BCD" and tproof == -1 and tgeneration == 0) {
+                registry!("retired",tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) |
+                needed!(required) | @"p3r1meter/cfl-r02/retained"!([required,tscope,tinv,"Budget"]) |
+                @"p3r1meter/cfl-r02/terminal"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","All","BCD",133,"Budget"])
+              } else { registry!(tphase,tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) | needed!(required) | @"p3r1meter/cfl-r02/diagnostic"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","non-ok-retirement-rejected"]) }
+            } } else { if (stB == "Cancelled" or stC == "Cancelled" or stD == "Cancelled") { for (@tphase,@tscope,@tinv,@tgoal,@trole,@tslot,@tproof,@tgeneration,@tseal <- registry & @required <- needed) {
+              if (required == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and tphase == "open" and tscope == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and tinv == "new" and
+                  tgoal == 133 and trole == "All" and tslot == "BCD" and tproof == -1 and tgeneration == 0) {
+                registry!("retired",tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) |
+                needed!(required) | @"p3r1meter/cfl-r02/retained"!([required,tscope,tinv,"Cancelled"]) |
+                @"p3r1meter/cfl-r02/terminal"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","All","BCD",133,"Cancelled"])
+              } else { registry!(tphase,tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) | needed!(required) | @"p3r1meter/cfl-r02/diagnostic"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","non-ok-retirement-rejected"]) }
+            } } else { Nil } } } } }
+    } else { @"p3r1meter/cfl-r02/diagnostic"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","misbound-factor"]) }
+  } |
+  for (@CProofSlice:Rec`slot(keyMember(B),r(158),r(199))` <- sB &
+       @CProofSlice:Rec`slot(keyMember(C),r(177),r(198))` <- sC &
+       @CProofSlice:Rec`slot(keyMember(D),r(196),r(197))` <- sD &
+       @checkedScope,@checkedInv,@pb,@pc,@pd,@db,@dc,@dd <- checkedInput &
+       @rphase,@rscope,@rinv,@rgoal,@rrole,@rslot,@rproof,@rgeneration,@rseal <- registry) {
+    if (rphase == "open" and checkedScope == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and checkedInv == "new" and rscope == checkedScope and rinv == checkedInv and
+         pb == 158 and pc == 177 and pd == 196 and db == 1 and dc == 1 and dd == 1 and
+         rgeneration == 0 and rgoal == 133 and rrole == "All" and rslot == "BCD" and rproof == -1) {
+      registry!("completed",checkedScope,checkedInv,133,"All","BCD",201,0,rseal) |
+      @"p3r1meter/cfl-r02/product-completed"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","All","BCD",133,201]) |
+      allTerm!(CProofSlice:Rec`all(r(133),r(200))`) | product!("Ok","9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","All","BCD",133,201,0,*seal)
+    } else { registry!(rphase,rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | @"p3r1meter/cfl-r02/diagnostic"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","product-completion-rejected"]) }
+  } |
+  for (@status,@sc,@iv,@role,@slot,@g,@pr,@generation,@offeredSeal <- product &
+       @rphase,@rscope,@rinv,@rgoal,@rrole,@rslot,@rproof,@rgeneration,@rseal <- registry) {
+    if (status == "Ok" and sc == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and iv == "new" and role == "All" and slot == "BCD" and
+        g == 133 and pr == 201 and generation == 0 and rphase == "completed" and
+        rscope == sc and rinv == iv and rgoal == g and rrole == role and rslot == slot and
+        rproof == pr and rgeneration == generation and rseal == offeredSeal) {
+      registry!("verified",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) |
+      permit!(sc,iv,offeredSeal)
+    } else { registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | @"p3r1meter/cfl-r02/diagnostic"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","product-rejected"]) }
+  } |
+  for (@CProofSlice:Rec`all(r(133),r(200))` <- allTerm & @sc,@iv,@cap <- permit) {
+    oneTerm!(CProofSlice:Rec`one(r(132),keyOpen(BCD),r(201))`) | manifestTerm!(CProofSlice:Rec`manifest(r(84),0,BCD,i(0),r(206),r(202),1)`) | finalPermit!(sc,iv,cap)
+  } |
+  // The required logical token is consumed ONLY on exact strict terminal,
+  // coupled to the same active registry and actual typed One/Manifest.
+  for (@CProofSlice:Rec`one(r(132),keyOpen(BCD),r(201))` <- oneTerm &
+       @CProofSlice:Rec`manifest(r(${h:Int}),${target:Int},BCD,i(${anchor:Int}),r(${tupleRef:Int}),r(${wref:Int}),${mdepth:Int})` <- manifestTerm &
+       @sc,@iv,@cap <- finalPermit &
+       @rphase,@rscope,@rinv,@rgoal,@rrole,@rslot,@rproof,@rgeneration,@rseal <- registry &
+       @job <- needed) {
+    if (job == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and sc == "9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d" and iv == "new" and rphase == "verified" and
+        rscope == sc and rinv == iv and rgoal == 133 and rrole == "All" and rslot == "BCD" and
+        rproof == 201 and rgeneration == 0 and rseal == cap and
+        h == 84 and target == 0 and anchor == 0 and tupleRef == 206 and wref == 202 and mdepth == 1) {
+      @"p3r1meter/cfl-r02/observation"!([sc,h,target,"BCD",anchor,tupleRef,wref,mdepth]) |
+      @"p3r1meter/cfl-r02/discharged"!([job,sc,iv])
+    } else { registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | needed!(job) | @"p3r1meter/cfl-r02/retained"!([job,sc,iv,"InvalidStrict"]) | @"p3r1meter/cfl-r02/diagnostic"!(["9006dbfb2d0a36ad3e94b0fc6dfb5e0dd90fd625283acc3c8f477278cf2e959d","new","strict-terminal-rejected"]) }
+  }
+}
+}
+
+ }
+}

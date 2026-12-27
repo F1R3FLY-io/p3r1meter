@@ -1,0 +1,5 @@
+19 assembled source candidates plus 12 exact Dev1 probe manifests; expected-only, native runner required
+9099d70fbe0f4c4f7b402593bc7aea0062b21277b552ea5116dbd68ec296f8c4  assembly/generated/positive.rho
+e710931ff98e4cbf3e38c7422cb509785365e5d00b7002bf8574a2dfb420b458  assembly/generated/g-positive.rho
+8d2c140e71336c7499f9c50ae3620d0b7d8ae27263999dd4926b533b47713087  assembly/generated/g-delayed.rho
+// One-shot stage-local R02 diagnostic of the historical Dev3 R01 G prefix.

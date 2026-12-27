@@ -1,57 +1,216 @@
-# Dev 2: NATIVE-PROVISION-R01 / bounded BCD CFL application
+# Dev 2 — NATIVE-PROVISION-R01 application assembly R02
 
-**PROVISIONAL; native source and test runner uncompiled/unexecuted.** This is an application candidate for the pinned F1R3Node-Rust, not a node change, consensus decision, full C implementation, production admission or a passing native GSLT proof gate. Dev 4 is responsible for assembly, runtime test insertion in a disposable private checkout, and the full application runner. No merge to main or PR.
+**Source candidates only — native execution of this revision NOT RUN.** Dev 4
+is the sole assembler and native runner owner. Do not mistake Dev 4's
+successful prior bounded proof/registry observations or a reference-checker
+PASS for a result of these changed sources. Both gates remain open.
 
-## Pins and provenance
+The historical R01 generator, tests, fixtures, install and original generated
+cases are preserved as `prepare_r01.py`, `scenario_r01.py`, `README-R01.md`,
+`protocol/fixtures/`, `protocol/generated/`. **Do not install the historical
+copied theory for R02.** The new actual generator is `adapter/prepare.py`, and
+the single authoritative theory is Dev 1's `theories/CProofSlice.theory`.
 
-- p3r1meter base: a542794677169a1ed1576bf36f2aaa96de5d57dc, tree be08acf690b1879859c5e6cc2746a83078f1b126.
-- read-only runtime: 946db6b7bd119a928300b1bce529093d4afa5234 (tree 5450d0e17e7c39b7d4aa02cec7eb6af813eaab11); Cargo.lock SHA-256 805ff5ed333f3b6f1c4a4d09c7dcff023cc78dd5cc7c74adbe982dedc26b0de5; rust-toolchain 1.97.0 minimal + rustfmt/clippy.
-- Rust 1.97.0 commit 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3; Cargo 1.97.0 c980f4866; seven MettaIL Cargo dependencies 8617ef98311f49623bdb90a261fc4bb7668c216a; rholang-rs 360a286142421d349504fdedce0f2d5d8e78391f.
-- Dev 1's delivered R01 specimen ZIP 93d421f0b71c77a7348e6c41f910bd8b0385499b35e12c3cdd13a79803dc48fb; its closed theory/module, reference checker and original fixture/index are copied byte-for-byte as a temporary local reference dependency under `protocol/`, not as a competing theory. Replace copies with Dev 1's exact reviewed commit on assembly, verify interface/digests. At specialization time no collaborator application commit was available to consume. No independent numeric handle equivalence across tables.
-- Dev 3's R01 trace fixture ZIP 239e23843831e6b5a7905834edb2cccb9d68fdbb53cf56207ee1b8a2020a717a; exact 288/420/98 alternative traces preserved for input custody, not combined. `scenario.py` uses only one six-body G prefix of the positive alternative. The R02 packet 26342f1c7e4b9fc8156682fb81d0f42e3d2b6dad52d7989d10793b3bf7e06369 provides independent corrected checker copied byte-for-byte. See `fixtures/provenance.sha256` for consumed member hashes.
-- Synthetic external sign/closure data trust boundary: Dev1's fixture auth map models independently authenticated inputs; Dev3's fixture hash labels model symbolic IDs. Neither is a signature or node/native cryptographic authority. The actor uses a fixed mapping of actual symbolic bodies to integer refs. The generated specialization explicitly does not accept arbitrary network clients/records.
+## Exact intake and commands
 
-## Run order
+- Own starting commit 1c1f09527b3146ed96296ded4c4b603a36367ce8 (tree
+  d030f5fbcb64035e0e94469ef060b3c97a0f8fd3); common base
+  a542794677169a1ed1576bf36f2aaa96de5d57dc.
+- Read-only exact Dev1 latest intake 175a0ce988d21fb3ab00e6135e1548ecd034b608,
+  tree f36376b757bd4782fc03fc7abbe95d726e8009b1, parent e13b9e7fcdedb3b68f1eb1048e05d9c4e7d49860.
+  The new bridge implements ProductPort; no old combine_one. The dev1 snapshot
+  is a separate immutable source input; no duplicate theories or other session
+  worktree files committed into Dev2 history.
+- Dev4 tested assembly f8a9d244d602b8560cba280953a27f692ca1cf8e (tree
+  7255949cf82aca6e82c46616492b042df5ba3bc0). This is the source shape/provenance
+  basis for the new generator: independent typed NLeaf three-way join,
+  four-tau guard, keyed slot records, product owner gate. No changes to
+  Dev4 assembly/runner or other branch.
+- Exact runtime pin 946db6b7bd119a928300b1bce529093d4afa5234, tree
+  5450d0e17e7c39b7d4aa02cec7eb6af813eaab11, Cargo.lock
+  805ff5ed333f3b6f1c4a4d09c7dcff023cc78dd5cc7c74adbe982dedc26b0de5,
+  Rust 1.97.0. Dev4's actual reported runtime/probe evidence is input evidence,
+  not a new build here. No node checkout or touched file this turn.
 
-From this checkout, Python 3 standard library only:
+In assembled checkout including latest exact Dev1 intake, use standard library:
 
-    cd protocol
-    sha256sum -c fixtures/provenance.sha256
-    python adapter/prepare.py
-    python adapter/scenario.py
-    python tests/check_bridge.py
-    python -O tests/check_bridge.py
+    python protocol/adapter/prepare.py
+    python protocol/adapter/scenario.py
+    python protocol/tests/check_r02_source.py --dev1-root .
+    python -O protocol/tests/check_r02_source.py --dev1-root .
+    python protocol/tests/check_bridge.py # historical R01 expected comparison
 
-The last two independently translate actual Dev1 carried AP paths/comparisons, goal indices, All/One tags to R02, not rebuild a proof by truth. Both passed identically in Dev 2. The fixture contains AP-only contexts: unrelated original R01 open-varying synthetic rows are **not admitted**. No general atomic-row or binary-connective proof assignment is implemented here. Finite DAG reference bodies remain bounded; table identity and independent caller claim are separate. `generated/expected.json` means expected only; NOT observed. Source generator is a fixture specializer, not a runtime protocol engine. The generated .rho files are the application processes, including each actual communication, choice, join, rule constructor and observation.
+From own Dev2 branch without the Dev1 paths, use `--dev1-root /absolute/path/to/verified-dev1-175a0ce-snapshot` on the first four. Every run verifies eight independently pinned constituent hashes (theory, module, fixture/index, shared plan, native cases, bridge and reference code). No old table identity alias. Native JSON manifests
+under protocol/r02/ use relative path ../../theories/CProofSlice.theory, which
+resolves to the assembled checkout, not the historical fixture. `install.rho`
+is generated from the same exact authoritative bytes, SHA-256
+5f1697024ee803e63db6fc3cadab73e46cabb46dd85c78c9839b7c9537a81dd7.
+Module hash 993277e6f799de7dc9f132eec4d01d3b475655f542524fe78dffa7799c867d59.
+Expected exact accepted installed ID
+5c59e26aaf0e307512fc8c5f950827163e3a9ab6a5a18e82903b491c4dc44702
+(from prior Dev4's actual 20 installs), independently asserted in EVERY
+new manifest; the current Dev4 runner accepts install expectation objects.
+Native installation must actually occur, not a literal hardcoded ack.
 
-Native installation uses `generated/install.rho` through installed-theory `RhoRuntime::evaluate`. The standard CLI precompile rejects typed terms without installed theory and is not a valid native check. The PINNED runtime and its toolchain remain unchanged. Dev 4/IR only: authorized private disposable runtime copy, existing dependency settings and Cargo.lock intact, copy `protocol/tests/native_cfl.rs.fixture` to the disposable runtime's `rholang/tests/p3r1meter_cfl.rs`. Set:
+## Small focused native order for Dev4/IR
 
-    export P3R1METER_CFL_GENERATED="$(pwd)/protocol/generated" # use absolute path to app checkout
-    export RUST_MIN_STACK=8388608
-    export CARGO_BUILD_JOBS=3
-    export CARGO_PROFILE_DEV_DEBUG=0  # optional, disclosed
-    # Set private absolute CARGO_HOME, RUSTUP_HOME, CARGO_TARGET_DIR and PATH.
-    cd /absolute/path/to/disposable/pinned/node
-    P3R1METER_CASE=positive cargo +1.97.0 test --locked -p rholang --features f1r3lang-ddl --test p3r1meter_cfl -- --nocapture
-    P3R1METER_CASE=reflexive cargo +1.97.0 test --locked -p rholang --features f1r3lang-ddl --test p3r1meter_cfl -- --nocapture
-    cargo +1.97.0 test --locked -p rholang --features f1r3lang-ddl --test p3r1meter_cfl -- --nocapture
+Preserve prior f8a9d24 controls/logs unchanged and use own pinned external
+runner. Do not rebuild for each developer. Once the exact new source and
+latest Dev1 are in Dev4's local assembly:
 
-A native failure must be preserved as such; do not weaken the tests or change node production semantics. Harness requires positive install ack, no evaluation errors, literal observation/terminal values, no false/missing/invalid W, own-log replay equality of errors, costs, observations and root, recorded guard charges and ground Par encoded sizes. Rho runtime execution has not occurred in this session; rustfmt parse of the runner is not typechecking. Neither actual rule-generated OSLF checking of an AP derivation nor typed transport is demonstrated. Log actual first install/parse/sort/where/guard/runtime refusal before proceeding, and distinguish native record body sizes from whole proof table and external fixture sizes.
+    scripts/runtime.sh run protocol/r02/seal-probe.json
+    scripts/runtime.sh run protocol/r02/positive.json
+    scripts/runtime.sh run protocol/r02/reflexive.json
+    scripts/runtime.sh run protocol/r02/wrong_p.json
+    scripts/runtime.sh run protocol/r02/wrong_O.json
+    scripts/runtime.sh run protocol/r02/forged-after-registration.json
+    scripts/runtime.sh run protocol/r02/stale-completed-product.json
+    scripts/runtime.sh run protocol/r02/wrong-manifest.json
+    scripts/runtime.sh run protocol/r02/retry-refused.json
+    scripts/runtime.sh run protocol/r02/g-state-probe.json
+    scripts/runtime.sh run protocol/r02/g-positive-one-shot.json
+    scripts/runtime.sh run protocol/r02/g-delayed-one-shot.json
 
-## CFL flow and boundary
+The remaining 37 manifests are independently expected controls, not measured
+native outputs. Include duplicates/missing, owner/role/slot/generation/scope,
+false guard, incomplete path/comps, forged done, skipped start, refusal,
+retirement, cancellation, budget-disposition, reachback and one-shot G
+duplicate cases. **Budget-disposition** injects a synthetic resource status,
+not actual guard starvation. Actual Undecided from native budget needs a
+separate Dev4 measured control: current runner asserts no guard starvation.
+No inference of negative W, and no weakening of expected cases. Record actual
+guard charges/COMM, install ID, observation sizes, costs and roots, own-log
+replay and exact parser/guard/equality failures. All new source expected only.
+First private fresh-name equality probe checks same/different private values
+with two actual comparisons; this is NOT yet executed, and subsequent proof
+must not fall back to label equality if this fails.
 
-- Independent caller plans (explicit fixed refs and expected `goal(h,min J,I,+t,Co)`) in adapter/prepare.py are specified separately from incoming record/terminal envelopes. Their scope binds external fixture scope, full table digest, stage, generation/invocation,target,role and claim. The external checker validates the table, exact AP evidence, support, auth fixture and precise AP leaf indices against caller goals. There is no trust in a public result send. Source specializer injects private test inputs, and covers transport mutation after checker. Real admission/crypto/acquisition adapter is missing.
-- Each of B,C,D has an exact private terminal slot. One consuming join checks caller-supplied scope, role, slot, goal, and (only for Ok) proof, body, depth. Refused/Retired have no proof reference (-1 sentinel). Missing leaves pending. One native typed guarded consuming join reads three actual `apby` records; D where guard must match its independent expected literal, B/C/D also checked against exact expected term. This is a **closed** specialization and not arbitrary AP derivation checking by generated OSLF.
-- Native term filling builds each ordered `slot` record using actual leaf proof handles, then emits `all`, checks actual outer goal and owner generation and emits `one` at the independent claim. Allocated record indices/next refs come from caller plan and checked table. All/One refer to actual preceding checked slots in that immutable finite DAG; they are not nested monolithic terms. Strict manifestation checks actual externally admitted depths > target, computes max via native processes, fills manifest, and extracts actual typed values through pattern holes before ground observation. Only accepted strict observation discharges the private required token. Refused/Retired/invalid/missing do not become signed W or advance a logical cursor. Retaining a token does not prove fair retry or scheduler liveness; full logical protected dispatcher/lease/worker registry and conditional G2 fitting are outstanding.
-- Ground observation channel `p3r1meter/cfl/observation`: [scopeDigest,h,target,"BCD",anchor,tupleRef,wRef,M]. Positive [33e79cdbecd95dc6fcf1fb08543f8645e47a25306ec64f6c23f112c0a4600974,84,0,BCD,0,206,202,1]. Terminal channel `p3r1meter/cfl/terminal`: e.g. "not-strict" for the valid ordinary reflexive W; "wrong-outer-goal" for genuine wrong-p and wrong-O proofs; "misbound-result" wrong slot/scope/factor goal; "refused", "retired", "retired-owner". False guarded join and missing/duplicate-with-missing produce no W or diagnostic; duplicates of the entire valid B slot permit one observation only in the closed one-shot receive. No assertion of general untrusted duplicate/stale registry behavior. Separate reaching-back positive/negative programs use common Ref/Rec constructors.
-- Independent semantic proof obligation: no DDL rule here derives Checked from Rec; this release is the permissible **explicit transitional adapter**. Do not claim DDL parseability, a literal where guard or transport of an externally checked proof ref establishes native proof verification. A future generated machine must check the real immutable record DAG, graph, paths, AP factors, expected claim, context, and strict manifest on its own, with native cost/refusal distinctions. Dev1 owns component GSLTs. General COM-02 proof assignment and machine-kernel adequacy remain open.
+## Scope and actual proof-to-join binding
 
-## Dev 3 scenario interface (first G-prefix only)
+The authoritative immutable Dev1 table digest is
+6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c.
+Fixed h84 stage0, B0=0, target0, genesis, exact BCD tuple 10/11/12, M=1;
+leaf APBy goal refs 134/159/178, proof refs 158/177/196. Outer goal 132
+(B,ABCD,pos,t,131), product 133 (B,BCD,pos,t,130). Exact source scope fields
+are from independently checked shared-bcd.json, translated fixed six-body
+graph (not production auth or arbitrary graph verification). Bind the actual
+installed-ID expectation separately from actual record/table identity and
+physical invocation. The logical job digest binds the strict claim, table,
+theory source/ID, prior and generation; no invocation in job identity.
+New/old/retry scope digests separately bind role=All, slot=BCD, product
+goal/ref and outer claim; see `r02/binding.json`.
 
-Project actual Dev3 positive G input event indices 1 B0, 13 C0, 19 D0, 25 B1, 37 C1, 50 D1 for B. The specializer joins each original arrival to its preceding source create event to carry real synthetic body metadata. Native deliver contract receives event index, kind, actor, hash, author, depth, exact parents and private reply. Its mutable state begins empty. Each checked root/next body advances a one-shot flag; exact later body requires all three actual roots; duplicate accepted id is inert. The scheduler driver delivers next only after native ack. Once all six flags are true a protected ready token triggers the same witness application; event source order itself does not make it ready. `scenario_g_delayed` explicitly truncates the schedule before D1 arrives, leaving pending. No universal arbitrary out-of-order buffer/retry. Native `g-accepted` is [sourceIndex,symbolicHash] and `g-status` is "ready"/"pending". These are acquisition/observation source candidates, **not a checked C decision**.
+The actual three immutable AP record paths/comparisons travel as Dev1 NLeaf.
+Metadata has expected independent exact scope/invocation/role/slot/goal,
+proof/body/depth/generation. One consuming receive on three distinct typed
+channels fills the actual captured terms b,c,d into
 
-Dev3 T-G/A/P/S/I, scan/pack/pin, vote/seal/checked commit, WAIT/nonfit and indexed issue, child/staging/OBS, actual independent actors/services and local-node deployment still require integration. The scenario does not import Dev3's SLOT_OK, CHECKED_COMMIT or other derived outcomes as authoritative inputs. Dev4 should use actual scenario stimuli and native transitions to produce those outputs, retaining all R02 service and missing/adverse obligations. No proof or performance claim from one synthetic schedule.
+    go(ng(h0,B,ABCD,pos,t,B0),BCD,d0,d1,${b},${c},${d})
 
-## Build outcome in Dev 2
+Guard must match exactly four tau diamonds to done(h0,B0,BCD,B1,C1,D1).
+This is real finite native generated rule checking **if executed**, not a
+constructor-typing proof. Successful continuation alone creates keyed slot
+terms from actual refs. Complete slot join gates registration of
+All 201; subsequent One 202 and strict Manifest 207 are actual typed term
+construction/receive, not an injected result. Fixed graph/M=1 specialization;
+no general AP graph checking, authenticated network, or generated OSLF
+adequacy theorem.
 
-Rust private 1.97.0 official checksum-verified rustup bootstrap installed, exact Cargo/compiler ran, trivial Rust binary worked. Focused locked command targeting the three existing tests reached dependency compilation; libz-ng-sys v1.1.29 CMake build failed with "failed to execute command: No such file or directory (os error 2) / is cmake not installed?", exit 101, 2m47.323s. No tests ran. Environment approval layer rejected pending private signed Debian package-index retrieval. No bypass or alternate package fetch attempted. User/Manager must authorize an available approved CMake/native dependency route if needed; Dev4 has independent environment responsibility. No node patch applied, no node repository write.
+A separately extended, immutable table with new record IDs (see
+r02/adverse-records.json) carries ordinary W in the same exact six-body graph:
+reflexive W2006 with actual B0 AP ref 2003, wrong-p W2013, wrong-O W2016.
+External current Dev1 Checker validates each ordinary W and rejects strict
+manifest 2008/2014/2017 for "strict later"/"Co conclusion index"/"Co conclusion
+index". Its table digest differs from original; the case job and scope are
+recomputed explicitly. Actual B0 leaf input uses body0/depth0/goal134/
+proof2003 and genuine sf(B0), not a false B1 metadata receipt or h128 alias.
+Wrong-p/O native machine uses actual new ordinary goal translation. Actual
+Dev1 weak W330 context128 remains separately checked; strict 335 refused.
+Native tests are operational (same well-formed grammar, actual four-tau
+query), not expected parser rejection. No native results yet.
+
+## Strengthened terminal / IR-R02-07 boundary
+
+- Each physical attempt allocates private name seal and separate fakeSeal,
+  private channels, and registry state (phase, scope, invocation, product goal,
+  role, slot, proof, owner generation, seal). Actual guard plus **actual
+  checked slots** produces the registered All and the offer bearing the
+  attempt seal. The completion transition independently checks the precise
+  registry's expected scope, invocation and product identity.
+- Old completed product is produced from a real *old* registry with old
+  expected scope and invocation, not by overwriting the new registry label.
+  New independent expected scope rejects it. Same-scope forged label
+  before registration and forged **after actual completed registry**
+  both lack matching private seal. They cannot create an accepted permit.
+  Invalid ingress does not consume the actual typed All or required work.
+  An invalid offer retires that one-shot physical port; retained logical
+  work needs authorized retry, not arbitrary competing traffic.
+- Actual permit validated against independently expected role/slot/goal,
+  proof, generation, owner state and seal; typed All then creates exact
+  One/Manifest and final permit. **Only the final consuming strict terminal**
+  joins actual One and Manifest, final permit, verified registry AND
+  required job, extracts actual typed fields, and permanently discharges
+  job on exact matching target/context/M/claim/owner/seal. Wrong-manifest
+  bound test is well formed and restores job while retiring attempt;
+  diagnostics are not signed W. No stale/forged or absent negative W.
+- Refused/Retired/Budget/Cancelled (single controlled non-Ok factor) have
+  no proof/body/depth, must bind independent current role/slot/goal/scope.
+  Scoped terminal retirement consumes/protects then re-posts actual job
+  token and emits retained observation. Retry-refused dispatches only on
+  exact prior attempt Refused, starts fresh private scope/port "retry",
+  same immutable graph and job; final matching strict observation is
+  expected to produce single discharge. This bounded actual Rho source is
+  not a fairness/service proof, complete persistent registry or arbitrary
+  concurrent owner interleaving. Multiple non-Ok terminal ordering,
+  production crypto/auth, logical cursor recycling, general actor scheduler
+  and eventual service remain open.
+- Failed/absent modality stays pending; no default fabricated Refused
+  label or negative W. Diagnostics of stale or forged envelope are not
+  current scoped Refused/Retired. Actual budget starvation is not measured.
+  Native seal comparison and the changed multiway joins have NOT RUN.
+
+## G stall: diagnostic only, not full new scenario
+
+Dev4 f8a9d24 reported actual old R01 G-positive/delayed stalls after
+indices 1,13, both native own logs replayed; 9 COMM / 32 events each. Its raw
+logs show after second advance state produce hash
+3ca414f90c1e7e0c512027886645ad5339e5898151252ddf8d01605b29d6599a,
+third deliver COMM hash
+0100ada83ce6db1c92ef1f2c519c60926964cd6d99231acd4226853f1ebe381a,
+then unmatched state consume. This does not identify a native bug.
+
+New scenario.build is a deliberately bounded source probe: replace reused
+persistent deliver/advance contracts and state channel with fresh stage-local
+input and state channels; each stage has identical actual consuming
+event/state join, validates actor/hash/author/depth/parents, roots before
+later bodies, duplicate inert; only flags actually acquired can produce
+ready. Driver releases next actual source input only after ack; state
+token passed by actual send, not synthesized from event index. Final status
+reads actual state. Positive indices 1,13,19,25,37,50; delayed withholds 50;
+explicit duplicate injects the already-delivered C0 occurrence. Probe
+g-state-probe tests first three acquisitions without proof to isolate
+stalled transition. Both historical source and failure preserved. One-shot
+unrolling is finite diagnostic, NOT an unbounded solution or a proved
+persistent contract issue. No native G output of this revision yet.
+No new Dev3 67/37-step T-G/A/P/S/I decision scenario, no S or I claims,
+no C consensus/Byzantine/liveness/client equivalence.
+
+### Specific Dev4 intake incompatibility and suggested route
+
+In read-only exported copy of Dev4 f8a9d24 with latest Dev1 175a0ce, running
+assembly/generate.py raised **ImportError: cannot import name 'combine_one'
+from 'bridge'** (assembly/admission.py import). Do not restore old unsafe
+helper. Native generator only needs load_fixture, positive, R, need:
+import these directly from the exact Dev1 bridge (sys.path from
+adapters/dev1), and migrate separate external admission tests to actual
+ProductPort.complete / ProductPort.one with registered actual factors.
+Dev4 owns that change. A scratch-only source probe of the direct import
+and new scenario.build regenerated the exact old positive native source
+SHA 9099d70fbe0f4c4f7b402593bc7aea0062b21277b552ea5116dbd68ec296f8c4
+(byte-identical to actual earlier run), and new G variants with source SHAs
+e710931ff98e4cbf3e38c7422cb509785365e5d00b7002bf8574a2dfb420b458
+and 8d2c140e71336c7499f9c50ae3620d0b7d8ae27263999dd4926b533b47713087.
+This permits G isolation against **same previously native-tested proof
+program**; no changes to Dev4 branch and no new native results. New
+protocol/r02 cases bypass the legacy assembly/admission.py import and use
+current Dev1 API directly.

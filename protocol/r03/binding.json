@@ -1,0 +1,30 @@
+{
+  "status": "EXPECTED_ONLY",
+  "dev1": "00b03d28bdf8abc384348f4dc460871ff80c92a1",
+  "dev3": "ed70cd25051392e14eeb42bdd226e08ff0a96e3f",
+  "dev4": "4836b7f9f63c7e388b4cee9886626f91a93328cd",
+  "theoryID": "5c59e26aaf0e307512fc8c5f950827163e3a9ab6a5a18e82903b491c4dc44702",
+  "table": "6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c",
+  "job": "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d",
+  "invocations": {
+    "B.scan19.check0": "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515",
+    "B.reject0": "6dde2e9d67d14d1dca6c796383cae28cb066410f5ce72bb9b61c530c31f392c0",
+    "B.retry1": "f7fc3294c484a918e6e7db3eea61b8712e203720189c9a2f69ec0f4d024da95d"
+  },
+  "sourceHashes": {
+    "dev3Rho": {
+      "complete": "1f180a90d82dc7b326d5007a65d1d0f3c70c49d743497eed3208203e4013b98a",
+      "delayed": "8f81734ea8bd889735750a49fee90073c2a66e863fcbf55f8b19ec0b20b0caef"
+    },
+    "dev3Json": {
+      "complete": "69ee83c84902061581fc717e74821ec77c507095a020775eff307b56d7df77a3",
+      "delayed": "e8823285271b6d2ce00c6d1a09dc2c4ea6ff76e31ee097e006795b80229b4f62"
+    },
+    "dev4": {
+      "positive.rho": "9099d70fbe0f4c4f7b402593bc7aea0062b21277b552ea5116dbd68ec296f8c4",
+      "g-service-init.rho": "9d2a931c3d2c0c1efb3bbff369f47e809b130dff26a28d3d48c0629ec6950898",
+      "g-service-positive.json": "21f75fea738ffac82d08c912ecbe3bf687c46b29af568cfa649cdc999e34bb89",
+      "g-service-delayed.json": "5c866ca751fb4f94739c64da9557363693f56fb49581c8125fa5f9d3c6015dd6"
+    }
+  }
+}

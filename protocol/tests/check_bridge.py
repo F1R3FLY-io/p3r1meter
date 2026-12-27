@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'adapter'))
 import axiom_c_checker_r02 as ax
-from prepare import cases,Checker,R,val,tag,need,typed,GEN
+from prepare_r01 import cases,Checker,R,val,tag,need,typed,GEN
 from dataclasses import replace
 import json,re
 

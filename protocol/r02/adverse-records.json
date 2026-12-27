@@ -1,0 +1,54 @@
+{
+  "table": "ace0c28b2f9f0d8a9fc2715181010f26c0b604b7107973f7255008e5867c3370",
+  "records": {
+    "2000": "cl(r(84),i(0),r(136))",
+    "2001": "link(r(138),r(135))",
+    "2002": "ap(r(84),i(0),i(0),r(2000),r(137),r(2001))",
+    "2003": "apby(r(134),i(0),r(2002))",
+    "2004": "slot(keyMember(B),r(2003),r(199))",
+    "2005": "all(r(133),r(2004))",
+    "2006": "one(r(132),keyOpen(BCD),r(2005))",
+    "2007": "item(0,r(205))",
+    "2008": "manifest(r(84),0,BCD,i(0),r(2007),r(2006),1)",
+    "2010": "goal(r(84),C,ABCD,pos,t,r(131))",
+    "2011": "goal(r(84),C,BCD,pos,t,r(130))",
+    "2012": "all(r(2011),r(200))",
+    "2013": "one(r(2010),keyOpen(BCD),r(2012))",
+    "2014": "manifest(r(84),0,BCD,i(0),r(206),r(2013),1)",
+    "2015": "goal(r(84),B,BCD,pos,t,r(131))",
+    "2016": "one(r(2015),keyOpen(BCD),r(201))",
+    "2017": "manifest(r(84),0,BCD,i(0),r(206),r(2016),1)"
+  },
+  "cases": {
+    "reflexive": {
+      "w": 2006,
+      "manifest": 2008,
+      "point": "B",
+      "open": "ABCD",
+      "reason": "strict later",
+      "nativeGoal": "ng(h0,B,ABCD,pos,t,B0)"
+    },
+    "wrong_p": {
+      "w": 2013,
+      "manifest": 2014,
+      "point": "C",
+      "open": "ABCD",
+      "reason": "Co conclusion index",
+      "nativeGoal": "ng(h0,C,ABCD,pos,t,B0)"
+    },
+    "wrong_O": {
+      "w": 2016,
+      "manifest": 2017,
+      "point": "B",
+      "open": "BCD",
+      "reason": "Co conclusion index",
+      "nativeGoal": "ng(h0,B,BCD,pos,t,B0)"
+    }
+  },
+  "reflexiveLeaf": "lf(ng(h0,B,BCD,pos,t,B0),B0,sf(B0),c1(sf(B0)))",
+  "strictLeaves": [
+    "lf(ng(h0,B,BCD,pos,t,B0),B1,ed(B1,B0),c2(sf(B0),ed(B1,B0)))",
+    "lf(ng(h0,C,BCD,pos,t,B0),C1,ed(C1,B0),c1(sf(B0)))",
+    "lf(ng(h0,D,BCD,pos,t,B0),D1,ed(D1,B0),c1(sf(B0)))"
+  ]
+}

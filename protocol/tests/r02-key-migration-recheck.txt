@@ -1,0 +1,11 @@
+root 207: matched 122 reachable records, exact changed keys [198, 199, 200, 202]
+198 | slot(3,r(196),r(197)) | slot(keyMember(D),r(196),r(197))
+199 | slot(2,r(177),r(198)) | slot(keyMember(C),r(177),r(198))
+200 | slot(1,r(158),r(199)) | slot(keyMember(B),r(158),r(199))
+202 | one(r(132),0,r(201)) | one(r(132),keyOpen(BCD),r(201))
+root 335: matched 104 reachable records, exact changed keys [326, 327, 328, 330]
+326 | slot(3,r(324),r(325)) | slot(keyMember(D),r(324),r(325))
+327 | slot(2,r(305),r(326)) | slot(keyMember(C),r(305),r(326))
+328 | slot(1,r(286),r(327)) | slot(keyMember(B),r(286),r(327))
+330 | one(r(270),0,r(329)) | one(r(270),keyOpen(BCD),r(329))
+PASS R02 strict manifest, ordinary reflexive W, strict reflexive rejected; no scope or identity alias.
