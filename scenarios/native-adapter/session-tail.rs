@@ -9,12 +9,17 @@ fn reply(v: &Value) {
     writeln!(out, "{}", v).expect("JSONL write");
     out.flush().expect("JSONL flush");
 }
-async fn snapshot(rt: &RhoRuntimeImpl, specs: &[Value]) -> Value {
+async fn snapshot(rt: &RhoRuntimeImpl, specs: &[Value], meter: &MembraneMeter) -> Value {
     let mut rows=Vec::new();
     for spec in specs {
         let name=text(spec,"name");
         let (ch, descriptor)=if let Some(cap)=spec["capability"].as_str() {
             let ds=rt.get_data(&RhoString::create_par(cap.to_owned())).await;
+            if ds.is_empty() && spec["optional"].as_bool().unwrap_or(false) {
+                rows.push(json!({"name":name,"channel_hash":Value::Null,"descriptor":Value::Null,
+                    "wallet_available":Value::Null,"data":[]}));
+                continue;
+            }
             assert_eq!(ds.len(),1,"unique private capability descriptor {cap}");
             assert_eq!(ds[0].a.pars.len(),1,"private channel descriptor arity");
             (ds[0].a.pars[0].clone(),json!({
@@ -25,16 +30,40 @@ async fn snapshot(rt: &RhoRuntimeImpl, specs: &[Value]) -> Value {
             (RhoString::create_par(text(spec,"public").to_owned()),Value::Null)
         };
         let actual_hash=hex(&channel_hash(&ch).bytes());
+        let wallet_available=if spec["wallet"].as_bool().unwrap_or(false) {
+            assert!(descriptor.is_object(),"wallet measurement requires tracked private descriptor");
+            let name=match &ch.unforgeables[0].unf_instance {
+                Some(UnfInstance::GPrivateBody(name)) => name,
+                _ => panic!("wallet descriptor is not a private name"),
+            };
+            assert_eq!(ch.unforgeables.len(),1,"unique private wallet");
+            json!(meter.available(&WalletOwner::from_unforgeable(name)))
+        } else {Value::Null};
+        if spec["descriptor_only"].as_bool().unwrap_or(false) {
+            assert!(descriptor.is_object(),"descriptor-only query requires actual capability");
+            rows.push(json!({"name":name,"channel_hash":actual_hash,"descriptor":descriptor,
+                "wallet_available":wallet_available,"data":[]}));
+            continue;
+        }
         let mut data:Vec<Value>=rt.get_data(&ch).await.iter().map(|d| {
             assert_eq!(actual_hash,hex(&d.source.channel_hash.bytes()),"datum channel identity");
             json!({"producer_hash":hex(&d.source.hash.bytes()),
                 "channel_hash":hex(&d.source.channel_hash.bytes()),
-                "payload":d.a.pars.iter().map(ground).collect::<Vec<_>>(),
+                "payload":d.a.pars.iter().map(|p| {
+                    if spec["install"].as_bool().unwrap_or(false) {
+                        let (ok,detail)=RhoTuple2::unapply(p).expect("installation response");
+                        if RhoBoolean::unapply(&ok).expect("install result bool") {
+                            let hash=RhoByteArray::unapply(&detail).expect("accepted digest");
+                            assert_eq!(hash.len(),32);
+                            json!({"accepted":hex(&hash)})
+                        } else {json!({"refused":RhoString::unapply(&detail).expect("refusal")})}
+                    } else {ground(p)}
+                }).collect::<Vec<_>>(),
                 "par_bytes":d.a.pars.iter().map(|p|p.encoded_len()).collect::<Vec<_>>(),
                 "source":format!("{:?}",d.source)})
         }).collect();
         data.sort_by_key(|d|text(d,"producer_hash").to_owned());
-        rows.push(json!({"name":name,"channel_hash":actual_hash,"descriptor":descriptor,"data":data}));
+        rows.push(json!({"name":name,"channel_hash":actual_hash,"descriptor":descriptor,"wallet_available":wallet_available,"data":data}));
     }
     json!(rows)
 }
@@ -101,7 +130,12 @@ async fn serve() {
         bytes[31]^=seed;
         let body=text(&req,"source");
         let specs=req["read"].as_array().expect("read-only observation specs");
-        prepare(&play,seed,false,FUND,false).await;
+        let wallet_funds=req["lab_wallet_funds"].as_u64().unwrap_or(FUND);
+        let guard_funds=req["guard_funds"].as_u64().unwrap_or(FUND);
+        assert!(wallet_funds<=MAX_LAB_FUND && guard_funds<=MAX_LAB_FUND,"bounded lab capacity");
+        let owner=WalletOwner::from_deployer_id(&ALICE).expect("synthetic deployer");
+        let meter=prepare(&play,seed,false,wallet_funds,guard_funds,false).await;
+        let available_before=meter.available(&owner);
         let result=play.evaluate(body,initial(),env(),Blake2b512Random::create_from_bytes(&bytes)).await.expect("play evaluate");
         let log=play.take_event_log().await;
         let raw=trace(&log);
@@ -111,29 +145,35 @@ async fn serve() {
         // read or replay assertion leaves the actual reducer evidence.
         reply(&json!({"kind":"play_trace","execution":count,"pre_root":hex(&prev.bytes()),
             "post_root":hex(&root.bytes()),"events":raw,"cost":result.cost.value,"ledger_booked":booked,
-            "errors":format!("{:?}",result.errors)}));
+            "errors":format!("{:?}",result.errors),"lab_wallet_funds":wallet_funds,"guard_funds":guard_funds,
+            "deployer_available_before":available_before,"deployer_available_after":meter.available(&owner)}));
         // On reducer error retain actual evidence, do not attempt projection.
         if !result.errors.is_empty() {
             reply(&json!({"kind":"failed","execution":count,"pre_root":hex(&prev.bytes()),"post_root":hex(&root.bytes()),
                 "errors":format!("{:?}",result.errors),"events":raw,"cost":result.cost.value,"ledger_booked":booked}));
             return;
         }
-        let shown=snapshot(&play,specs).await;
-        prepare(&follower,seed,true,FUND,false).await;
+        let shown=snapshot(&play,specs,&meter).await;
+        let rmeter=prepare(&follower,seed,true,wallet_funds,guard_funds,false).await;
+        let ravailable_before=rmeter.available(&owner);
         let replayed=replay_charged(&mut follower,log,body,initial(),env(),Blake2b512Random::create_from_bytes(&bytes)).await.expect("replay evaluates");
         let replay_check=follower.check_replay_data().await;
         let rbooked:u64=follower.cost.comm_ledger().take_work().values().sum();
         let rroot=follower.create_checkpoint().await.root;
-        let rshown=snapshot(&follower,specs).await;
+        let rshown=snapshot(&follower,specs,&rmeter).await;
         let matched=replay_check.is_ok() && replayed.errors.is_empty() && root==rroot
             && comparable(&shown)==comparable(&rshown)
+            && available_before==ravailable_before && meter.available(&owner)==rmeter.available(&owner)
             && result.cost.value as i128+booked as i128==replayed.cost.value as i128+rbooked as i128;
         reply(&json!({"kind":if matched{"evaluated"}else{"failed"},"execution":count,
             "pre_root":hex(&prev.bytes()),"post_root":hex(&root.bytes()),"events":raw,"rows":shown,
-            "cost":result.cost.value,"ledger_booked":booked,
+            "cost":result.cost.value,"ledger_booked":booked,"lab_wallet_funds":wallet_funds,
+            "guard_funds":guard_funds,"deployer_available_before":available_before,
+            "deployer_available_after":meter.available(&owner),
             "replay":{"matches":matched,"root":hex(&rroot.bytes()),"errors":format!("{:?}",replayed.errors),
             "observations_equal":comparable(&shown)==comparable(&rshown),"events_consumed":replay_check.is_ok(),
-            "cost":replayed.cost.value,"ledger_booked":rbooked}}));
+            "cost":replayed.cost.value,"ledger_booked":rbooked,"deployer_available_before":ravailable_before,"deployer_available_after":rmeter.available(&owner),
+            "named_wallet_availability":rshown.as_array().unwrap().iter().filter(|r| !r["wallet_available"].is_null()).map(|r|json!({"name":r["name"],"channel_hash":r["channel_hash"],"available":r["wallet_available"]})).collect::<Vec<_>>()}}));
         if !matched{return;}
         prev=root;
     }

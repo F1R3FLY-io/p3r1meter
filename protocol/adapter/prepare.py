@@ -122,9 +122,13 @@ def case_plan(plan,case):
 def logical_job(plan):
     # One required logical work identity; invocation is deliberately not part
     # of this identity. Distinct physical attempts cannot discharge it early.
-    return digest(dict(profile='C',table=plan['table'],theorySource=THEORY_SHA,theoryID=THEORY_ID,
-                       context=84,stage=0,target=0,prior='genesis',ownerGeneration=0,
-                       outerGoal=132,tag='BCD',anchor=0,approvers=[10,11,12],productGoal=133))
+    fields=dict(profile='C',table=plan['table'],theorySource=THEORY_SHA,theoryID=THEORY_ID,
+                context=84,stage=0,target=0,prior='genesis',ownerGeneration=0,
+                outerGoal=132,tag='BCD',anchor=0,approvers=[10,11,12],productGoal=133)
+    # Streaming isolated runs independently bind the stable work to the run;
+    # historical closed-case job IDs and source bytes stay unchanged.
+    if 'run_id' in plan:fields['run']=plan['run_id']
+    return digest(fields)
 def scope(plan,inv):
     return digest(dict(sharedScope=plan['shared']['scope'],job=logical_job(plan),table=plan['table'],
                        installedTheoryID=THEORY_ID,context=84,stage=0,invocation=inv,
@@ -163,7 +167,14 @@ def native_start(case,plan):
     if case=='skipped-start':return typed('ckB('+captures+')','NMachine')
     return typed(f'go({g},{j},d0,{bound},{captures})','NMachine')
 
-def attempt(plan,case,inv='new',retry=False,body_expressions=None,reject_retry=False):
+def attempt(plan,case,inv='new',retry=False,body_expressions=None,reject_retry=False,source_hooks=None):
+    # R04 instrumentation/payload export only at named actual native joins.
+    # Never provide an expected result or change the historical control path.
+    source_hooks=source_hooks or {}
+    need(not set(source_hooks)-{'allocation','guard','all_registered','all_consumed','final','reject_signal'},'unknown source hook')
+    need(not source_hooks or case in ('positive','forged-after-registration'),'hooks only on exact bounded positive producer')
+    def hook(name):
+        return ' | '+source_hooks[name] if name in source_hooks else ''
     active=scope(plan,inv); old=scope(plan,'old')
     producer_scope=old if case in ('stale-completed-product','duplicate-stale-product') else active
     producer_inv='old' if producer_scope==old else inv
@@ -252,7 +263,7 @@ def attempt(plan,case,inv='new',retry=False,body_expressions=None,reject_retry=F
                m matches (<||> <||> <||> <||> {typed(DONE,'NMachine')})) {{
             {emit('guard',[producer_scope,producer_inv,'checked','h0','B0','BCD','B1','C1','D1'])} |
             checkedInput!(scB,ivB,prB,prC,prD,dB,dC,dD) |
-            sB!({slotfill[0]}) | sC!({slotfill[1]}) | sD!({slotfill[2]})
+            sB!({slotfill[0]}) | sC!({slotfill[1]}) | sD!({slotfill[2]}){hook('guard')}
           }}
         }}
       }} else {{ {terminal} }}
@@ -268,7 +279,7 @@ def attempt(plan,case,inv='new',retry=False,body_expressions=None,reject_retry=F
          rgeneration == 0 and rgoal == 133 and rrole == "All" and rslot == "BCD" and rproof == -1) {{
       registry!("completed",checkedScope,checkedInv,133,"All","BCD",201,0,rseal) |
       {emit('product-completed',[producer_scope,producer_inv,'All','BCD',133,201])} |
-      allTerm!({allterm}) | {offer}
+      allTerm!({allterm}) | {offer}{hook('all_registered')}
     }} else {{ registry!({raw('r')}) | {diag('product-completion-rejected')} }}
   }}'''
     # The R03 rejection-to-live-retry candidate must establish actual retained
@@ -277,14 +288,15 @@ def attempt(plan,case,inv='new',retry=False,body_expressions=None,reject_retry=F
     # Keep historical R02 bytes identical when reject_retry is false.
     reject_branch=f'registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | {diag("product-rejected")}'
     if reject_retry:
-        need(case=='forged-after-registration','controlled genuine completed attempt only')
+        need(case=='forged-after-registration' or (case=='positive' and 'reject_signal' in source_hooks),'controlled genuine completed attempt only')
+        reject_signal=source_hooks.get('reject_signal','retrySignal!(retainedJob,rscope,rinv,"Rejected")')
         reject_branch=f'''if (rphase == "completed" and rscope == {q(active)} and rinv == {q(inv)} and
           rgoal == 133 and rrole == "All" and rslot == "BCD" and rproof == 201 and rgeneration == 0) {{
         for (@retainedJob <- needed) {{
           if (retainedJob == {q(j)}) {{
             registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) |
             needed!(retainedJob) | {list_emit('retained',['retainedJob','rscope','rinv','"Rejected"'])} |
-            retrySignal!(retainedJob,rscope,rinv,"Rejected") | {diag('product-rejected')}
+            {reject_signal} | {diag('product-rejected')}
           }} else {{ needed!(retainedJob) | registry!({raw('r')}) | {diag('wrong-required-job')} }}
         }}
       }} else {{ registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | {diag('product-rejected')} }}'''
@@ -296,7 +308,7 @@ new inB,inC,inD,oldB,product,registry,checkedInput,permit,finalPermit,seal,fakeS
     leafB : CProofSlice, leafC : CProofSlice, leafD : CProofSlice,
     machine : CProofSlice, sB : CProofSlice, sC : CProofSlice, sD : CProofSlice,
     allTerm : CProofSlice, oneTerm : CProofSlice, manifestTerm : CProofSlice in {{
-  {empty} |
+  {empty}{hook('allocation')} |
   {producer} |
   for (@status,@sc,@iv,@role,@slot,@g,@pr,@generation,@offeredSeal <- product &
        {fields('r')} <- registry) {{
@@ -309,7 +321,7 @@ new inB,inC,inD,oldB,product,registry,checkedInput,permit,finalPermit,seal,fakeS
     }} else {{ {reject_branch} }}
   }} |
   for (@{allterm} <- allTerm & @sc,@iv,@cap <- permit) {{
-    oneTerm!({oneterm}) | manifestTerm!({manifest}) | finalPermit!(sc,iv,cap)
+    oneTerm!({oneterm}) | manifestTerm!({manifest}) | finalPermit!(sc,iv,cap){hook('all_consumed')}
   }} |
   // The required logical token is consumed ONLY on exact strict terminal,
   // coupled to the same active registry and actual typed One/Manifest.
@@ -323,7 +335,7 @@ new inB,inC,inD,oldB,product,registry,checkedInput,permit,finalPermit,seal,fakeS
         rproof == 201 and rgeneration == 0 and rseal == cap and
         h == 84 and target == 0 and anchor == 0 and tupleRef == 206 and wref == 202 and mdepth == 1) {{
       {list_emit('observation',['sc','h','target','"BCD"','anchor','tupleRef','wref','mdepth'])} |
-      {list_emit('discharged',['job','sc','iv'])}
+      {list_emit('discharged',['job','sc','iv'])}{hook('final')}
     }} else {{ registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | needed!(job) | {list_emit('retained',['job','sc','iv','"InvalidStrict"'])} | {diag('strict-terminal-rejected')} }}
   }}
 }}'''

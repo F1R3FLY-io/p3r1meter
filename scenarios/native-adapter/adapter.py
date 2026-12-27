@@ -13,7 +13,7 @@ from observe import PINNED_RUNTIME, canon, digest, need
 from drive import PROTOCOL,RUNTIME_TREE,LOCK_SHA
 spec=importlib.util.spec_from_file_location("actor_source",HERE.parent/"native-prefix/generate.py")
 gen=importlib.util.module_from_spec(spec);spec.loader.exec_module(gen)
-REV="dev3/r03/private-queue-produce-comm-v1"
+REV="dev4/r04/private-queue-produce-comm-funded-v1"
 ASSEMBLY="4836b7f9f63c7e388b4cee9886626f91a93328cd"
 SCOPE_KEYS=["profile","domain","shard","genesis","target","prior","generation","invocation","stage"]
 MARKERS=("work","create","arrive","accept","scan","snapshot","refused","stop","end")
@@ -53,8 +53,10 @@ def raw_comm(result,datum):
 def actor_for(step):return step.get("actor",step.get("dest"))
 
 class Native:
-    def __init__(self,binary,evidence):
+    def __init__(self,binary,evidence,wallet_funds=1000000000,guard_funds=1000000000):
         self.evidence=evidence
+        self.wallet_funds=wallet_funds;self.guard_funds=guard_funds
+        need(all(type(x) is int and 0<=x<=20000000000 for x in (wallet_funds,guard_funds)),"bounded explicit lab capacities")
         seed=os.urandom(32).hex()
         env=dict(os.environ,P3_SESSION_SEED=seed)
         self.p=subprocess.Popen([str(binary)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,bufsize=1,env=env)
@@ -73,7 +75,7 @@ class Native:
             self.record({"invalid_native_stdout":line});raise
         self.record({"native_response":reply});return reply
     def eval(self,source,reads):
-        req={"op":"eval","source":source,"read":reads};self.record({"native_request":req})
+        req={"op":"eval","source":source,"read":reads,"lab_wallet_funds":self.wallet_funds,"guard_funds":self.guard_funds};self.record({"native_request":req})
         self.p.stdin.write(json.dumps(req)+"\n");self.p.stdin.flush()
         res=self.read()
         if res.get("kind")=="play_trace":res=self.read()
@@ -93,7 +95,7 @@ class Native:
 class Adapter:
     def __init__(self,args,evidence):
         self.args=args;self.evidence=evidence;self.native=None;self.run=None;self.step=0
-        self.events=[];self.pending={};self.prev=None;self.started=False
+        self.events=[];self.pending={};self.prev=None;self.started=False;self.mapping_revision=REV
     def hello(self,r):
         need(self.native is None and r["protocol"]==PROTOCOL and r["runtime_commit"]==PINNED_RUNTIME,"hello mismatch or repeated hello")
         need(re.fullmatch(r"[a-zA-Z0-9-]{1,64}",r["run_id"]) is not None,"unsafe run identifier")
@@ -114,13 +116,16 @@ class Adapter:
                  "application commit does not contain exact adapter source: "+rel)
             git(self.args.assembly,"ls-files","--error-unmatch",rel)
         self.table,self.shared=gen.fixture(self.args.assembly)
-        self.native=Native(self.args.binary,self.evidence)
+        self.native=Native(self.args.binary,self.evidence,self.args.wallet_funds,self.args.guard_funds)
         return dict(protocol=PROTOCOL,evidence_source="native-reducer",runtime_commit=PINNED_RUNTIME,
                     runtime_tree=RUNTIME_TREE,cargo_lock_sha256=LOCK_SHA,app_commit=self.app,
-                    mapping_revision=REV,topology="isolated-in-process",disposable=True,synthetic_identities=True,
+                    mapping_revision=self.mapping_revision,topology="isolated-in-process",disposable=True,synthetic_identities=True,
                     public_peers=False,boundary_policy="explicit_delivery_and_local_service",
                     native_binary_sha256=sha(self.args.binary),initial_root=self.native.root,
+                    lab_wallet_funds=self.native.wallet_funds,guard_funds=self.native.guard_funds,
                     qualification="finite external grant candidate G and fixed B scan only; independent build provenance required")
+    def extend_start(self,body):
+        return body
     def start(self,r):
         need(self.native is not None and not self.started and r["run_id"]==self.run,"start lifecycle")
         need(r["scenario"] in ("bounded-BCD","delayed-no-S") and r["identities"]==list("ABCD") and
@@ -136,6 +141,7 @@ class Adapter:
         self.reads=[{"name":x,"capability":self.prefix+"cap/"+x} for x in self.private]
         self.reads += [{"name":x,"public":self.prefix+x} for x in MARKERS+tuple("scope/"+a for a in "ABCD")+tuple(f"ack/{i}" for i in range(20))+tuple(f"grant/{i}" for i in range(20))]
         # Start only installs workers, initial private capabilities and fixed scope. No graph inputs.
+        body=self.extend_start(body)
         result=self.native.eval(body,self.reads);self.prev=result["rows"];self.started=True
         hashes=[get_row(self.prev,k)["channel_hash"] for k in self.private]
         need(len(hashes)==len(set(hashes)),"private name alias")
@@ -162,7 +168,7 @@ class Adapter:
         e=dict(run_id=self.run,seq=len(self.events),id=eid,label=label,actor=actor,scope=scope,data=d,causes=list(causes),
                native=dict(source="app-reducer",execution=self.run+"/eval/"+str(res["execution"]),
                            reducer_event=str(produce["index"])+":"+datum["producer_hash"],subevent="produce",raw=raw,
-                           raw_sha256=digest(raw),mapping_revision=REV))
+                           raw_sha256=digest(raw),mapping_revision=self.mapping_revision))
         self.events.append(e);return e
     def new_datums(self,rows,key):
         before={d["producer_hash"] for d in data(self.prev,key)}
@@ -270,10 +276,21 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--assembly",required=True,type=Path);p.add_argument("--runtime",required=True,type=Path)
     p.add_argument("--binary",required=True,type=Path);p.add_argument("--evidence",required=True,type=Path)
+    p.add_argument("--wallet-funds",type=int,default=1000000000)
+    p.add_argument("--guard-funds",type=int,default=1000000000)
+    p.add_argument("--handoff-mode",choices=("direct","retry","wrong-context","delayed","named-starved"))
+    p.add_argument("--admission-mode",choices=("official","early-fit","forged-retry","invalid","exhausted","duplicate","missing-ready","wrong-context","typed-probe"))
     a=p.parse_args()
+    need(not (a.admission_mode and a.handoff_mode),"select one native service mode")
     for k in ("assembly","runtime","binary"):setattr(a,k,getattr(a,k).resolve())
     with a.evidence.open("x") as evidence:
-        adapter=Adapter(a,evidence)
+        if a.admission_mode:
+            from admission import AdmissionAdapter
+            adapter=AdmissionAdapter(a,evidence)
+        elif a.handoff_mode:
+            from handoff import HandoffAdapter
+            adapter=HandoffAdapter(a,evidence)
+        else:adapter=Adapter(a,evidence)
         try:
             for line in sys.stdin:
                 r=json.loads(line);reply={"request_id":r["request_id"]}
@@ -285,4 +302,6 @@ def main():
                 if reply["status"]!="ok":return 2
         finally:adapter.close()
     return 0
-if __name__=="__main__":sys.exit(main())
+if __name__=="__main__":
+    sys.modules["adapter"]=sys.modules[__name__]
+    sys.exit(main())
