@@ -122,11 +122,12 @@ class AdmissionAdapter(HandoffAdapter):
         self.plan=r03.load_plan(self.args.assembly)
         self.proof_prefix='p3r1meter/r05/admission/'+self.run+'/'
         self.mode=self.args.admission_mode; self.attempts=0; self.done=False
+        self.mapping_revision='dev4/r05/scoped-admission-native-consuming-proof-v1'
         self.previous_closure=None; self.work_event=None; self.ready_actual=None
         for rel in ('scenarios/native-adapter/admission.py','protocol/adapter/prepare.py','protocol/adapter/prepare_r03.py','adapters/dev1/bridge.py'):
             f=self.args.assembly/rel
             need(sha(f)==sha(APP/rel),'exact tracked admission source '+rel);git(self.args.assembly,'ls-files','--error-unmatch',rel)
-        return dict(reply,qualification='finite scoped native admission, not production resource or consensus',admission_mode=self.mode)
+        return dict(reply,mapping_revision=self.mapping_revision,qualification='finite scoped native admission, not production resource or consensus',admission_mode=self.mode)
     def extend_start(self,body):
         theory=self.args.assembly/'theories/CProofSlice.theory'
         need(sha(theory)==p.THEORY_SHA,'exact theory source')
@@ -169,6 +170,8 @@ class AdmissionAdapter(HandoffAdapter):
         # invocation. Source marker itself binds actual scope/invocation.
         e=self.event(res,rows,'B',label,d,datum,causes,extra)
         e['scope']=dict(e['scope'],invocation=self.binding['inv'][i],stage='acquire.check')
+        raw=e['native']['raw'];raw['physical_scope_binding']={'scope':self.binding['scope'][i],'invocation':self.binding['inv'][i],'logical_job':self.binding['job'],'independent_theory':p.THEORY_ID,'independent_table':p.TABLE,'qualification':'compare actual native marker and grant; not graph invocation'}
+        e['native']['raw_sha256']=digest(raw)
         return e
     def serve(self,i,allowance,mutation=None):
         need(type(i)is int and 0<=i<3 and type(allowance)is int,'finite service')
@@ -192,7 +195,9 @@ class AdmissionAdapter(HandoffAdapter):
         if mutation or allowance not in (0,1):
             d=fresh(ph+'/invalid',[frame,allowance])
             need(data(rows,'readyB')==prev_ready and self.proof_data(rows,'needed')==prior_job and all(self.proof_data(rows,'retry'+str(j))==self.proof_data(before,'retry'+str(j)) for j in (1,2,3)),'malformed grant destroyed work')
-            need(not guards,'invalid grant reached guard')
+            need(not guards and self.proof_data(rows,'proofReady')==self.proof_data(before,'proofReady'),'invalid grant reached guard or changed proof')
+            for k in self.keys:
+                if k!=ph+'/invalid':need(self.proof_data(rows,k)==self.proof_data(before,k),'invalid grant changed marker '+k)
             verdict='INVALID_GRANT_INERT';cor.update(invalid=d,invalid_produce=raw_produce(res,d))
         else:
             gate=self.produce_on(res,rows,'gate'+str(i));cor['gate']=gate
@@ -200,6 +205,7 @@ class AdmissionAdapter(HandoffAdapter):
                 need(not guards and not self.proof_data(rows,'needed'),'inert grant unexpectedly executed')
                 need(len(self.proof_data(rows,'gate'+str(i)))>=1,'inert valid grant absent')
                 need(self.proof_data(rows,'proofReady')==self.proof_data(before,'proofReady'),'inert grant changed proofReady')
+                for k in self.keys:need(self.proof_data(rows,k)==self.proof_data(before,k),'inert grant changed marker '+k)
                 verdict='DUPLICATE_INERT' if self.done else 'PENDING_NO_READY'
             elif i==0 and prev_ready[0]['payload']!=b['ready']:
                 ready=one(prev_ready,'actual invalid readyB')
@@ -295,6 +301,7 @@ class AdmissionAdapter(HandoffAdapter):
         actual=one(self.proof_data(rows,'proofReady'),'actual private proofReady')
         need(actual['payload']==frame and not self.proof_data(rows,'needed') and not any(self.proof_data(rows,'retry'+str(j)) for j in (1,2,3)),'actual terminal frame or debt')
         raw_produce(res,actual)
+        need(self.plan['manifest']=='manifest(r(84),0,BCD,i(0),r(206),r(202),1)' and self.plan['shared']['manifest']==207,'independent manifest table record differs')
         cor['proof_ready']=actual;cor['proof_ready_produce']=raw_produce(res,actual)
         proof=emit('PROOF_OK',dict(terminal=t['id'],expected_goal=one_goal,context=84,coalition=list('BCD'),anchor=actual['payload'][6],approvers=actual['payload'][10:13],support=actual['payload'][-1],manifest=207,check_kind='native-ddl',check_ref=check),fresh('observation',[sc,84,0,'BCD',0,206,202,1]),[c['id']],dict(cor))
         emit('WORK_DISCHARGE',dict(workkey,reason='completion',cause=proof['id']),fresh('discharged',[job,sc,iv]),[proof['id']],links['consuming_strict_terminal'])

@@ -95,7 +95,7 @@ class Native:
 class Adapter:
     def __init__(self,args,evidence):
         self.args=args;self.evidence=evidence;self.native=None;self.run=None;self.step=0
-        self.events=[];self.pending={};self.prev=None;self.started=False
+        self.events=[];self.pending={};self.prev=None;self.started=False;self.mapping_revision=REV
     def hello(self,r):
         need(self.native is None and r["protocol"]==PROTOCOL and r["runtime_commit"]==PINNED_RUNTIME,"hello mismatch or repeated hello")
         need(re.fullmatch(r"[a-zA-Z0-9-]{1,64}",r["run_id"]) is not None,"unsafe run identifier")
@@ -119,7 +119,7 @@ class Adapter:
         self.native=Native(self.args.binary,self.evidence,self.args.wallet_funds,self.args.guard_funds)
         return dict(protocol=PROTOCOL,evidence_source="native-reducer",runtime_commit=PINNED_RUNTIME,
                     runtime_tree=RUNTIME_TREE,cargo_lock_sha256=LOCK_SHA,app_commit=self.app,
-                    mapping_revision=REV,topology="isolated-in-process",disposable=True,synthetic_identities=True,
+                    mapping_revision=self.mapping_revision,topology="isolated-in-process",disposable=True,synthetic_identities=True,
                     public_peers=False,boundary_policy="explicit_delivery_and_local_service",
                     native_binary_sha256=sha(self.args.binary),initial_root=self.native.root,
                     lab_wallet_funds=self.native.wallet_funds,guard_funds=self.native.guard_funds,
@@ -168,7 +168,7 @@ class Adapter:
         e=dict(run_id=self.run,seq=len(self.events),id=eid,label=label,actor=actor,scope=scope,data=d,causes=list(causes),
                native=dict(source="app-reducer",execution=self.run+"/eval/"+str(res["execution"]),
                            reducer_event=str(produce["index"])+":"+datum["producer_hash"],subevent="produce",raw=raw,
-                           raw_sha256=digest(raw),mapping_revision=REV))
+                           raw_sha256=digest(raw),mapping_revision=self.mapping_revision))
         self.events.append(e);return e
     def new_datums(self,rows,key):
         before={d["producer_hash"] for d in data(self.prev,key)}
