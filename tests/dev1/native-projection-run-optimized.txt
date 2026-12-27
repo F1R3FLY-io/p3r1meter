@@ -1,0 +1,43 @@
+PASS actual B proof => exact NLeaf
+PASS actual C proof => exact NLeaf
+PASS actual D proof => exact NLeaf
+PASS actual ordinary AP proof at different context 114
+REJECT different-context leaf cannot acquire h0 114: exact checked result scope/goal/role/slot/status
+REJECT different-context caller plan cannot acquire h0 114: independent fixed goal/proof/slot
+REJECT old actual proof context on current result 114: exact actual scope/proof reference
+PASS actual ordinary AP proof at different context 128
+REJECT different-context leaf cannot acquire h0 128: exact checked result scope/goal/role/slot/status
+REJECT different-context caller plan cannot acquire h0 128: independent fixed goal/proof/slot
+REJECT old actual proof context on current result 128: exact actual scope/proof reference
+REJECT valid B factor presented for C slot: exact checked result scope/goal/role/slot/status
+REJECT caller-supplied alternative goal point: independent fixed goal/proof/slot
+REJECT wrong caller proof reference: independent fixed goal/proof/slot
+REJECT wrong outer/leaf open: independent fixed goal/proof/slot
+REJECT opposite sign: independent fixed goal/proof/slot
+REJECT wrong threshold: independent fixed goal/proof/slot
+REJECT wrong labelled role: exact checked result scope/goal/role/slot/status
+REJECT wrong labelled slot: exact checked result scope/goal/role/slot/status
+REJECT misbound result scope: exact checked result scope/goal/role/slot/status
+REJECT result goal label different: exact checked result scope/goal/role/slot/status
+REJECT forged generation: exact sealed context
+REJECT Refused label even with actual proof: exact checked result scope/goal/role/slot/status
+REJECT Refused with no proof: exact checked result scope/goal/role/slot/status
+REJECT Retired label even with actual proof: exact checked result scope/goal/role/slot/status
+REJECT Retired with no proof: exact checked result scope/goal/role/slot/status
+REJECT Pending label even with actual proof: exact checked result scope/goal/role/slot/status
+REJECT Pending with no proof: exact checked result scope/goal/role/slot/status
+REJECT Ok without proof: actual APBy proof required
+REJECT wrong actual proof record: exact actual scope/proof reference
+REJECT untyped Boolean reference: independent fixed goal/proof/slot
+REJECT wrong independent context ref: independent fixed context reference
+PASS same ordinary judgment on distinct immutable table
+REJECT distinct table must not silently alias h0: fixed native table identity
+REJECT incomplete comparison actual reference proof: complete comparable factors
+REJECT incomplete comparison changed table projection: fixed native table identity
+REJECT wrong path actual reference proof: actual path
+REJECT wrong path changed table projection: fixed native table identity
+REJECT incomplete/wrong closure support actual reference proof: exact closure
+REJECT incomplete/wrong closure support changed table projection: fixed native table identity
+PASS reflexive ordinary W remains valid
+REJECT reflexive strict manifest: strict later
+PASS 42 projection controls: 7 positive, 35 expected rejections; no native registry claim.
