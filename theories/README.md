@@ -47,7 +47,15 @@ Underlying node consensus is a substrate, not C agreement evidence.
 
 NMachine is a finite specialization of these same proof leaves. The adapter
 projects actual path/comparison evidence of the independently checked AP
-derivations into NLeaf. The exact graph premise is the admitted six-body
+derivations into NLeaf. fixed_native_plan(c) independently binds the exact
+table digest, context 84/stage 0, fixture scope, outer and product goals,
+six-body support and strict M=1. native_leaf(c,result,expected,expected_ref)
+requires the independently preallocated leaf goal and exact reference,
+matching checked scope, role APBy, author slot, positive status, proof scope,
+and actual body/path/closure/comparison data. A valid proof at context 114
+or 128 must not acquire the h0 alias. The alias is not a transferable hash
+or native authority. Dev4's closed native measurement on the prior source
+is unchanged; see ASSEMBLY-1905-REVIEW.md for exact compatibility. The exact graph premise is the admitted six-body
 snapshot. On this fixed graph each strictly later B,C,D candidate is unique
 and its route to B0 is the actual preceding parent edge. The complete
 B-author comparison domain of B1 is {B0,B1}; for C1,D1 it is {B0}.
@@ -92,6 +100,10 @@ From application checkout, Python 3.12 and Rust 1.97.0; explicit commands:
     python -O adapters/dev1/bridge.py
     python tests/dev1/test_product_port.py
     python -O tests/dev1/test_product_port.py
+    python tests/dev1/test_native_projection.py
+    python -O tests/dev1/test_native_projection.py
+    # Optional exact Dev4 source regeneration in a disposable copy
+    python tests/dev1/check_assembled_projection.py /path/to/f8a9d24-checkout
     python tests/dev1/make_programs.py
     python tests/dev1/make_join_probe.py
     # Optional exact Dev2 R01 compatibility check (no raw identity alias)
