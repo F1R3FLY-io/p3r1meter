@@ -1,6 +1,6 @@
 # p3r1meter
 
-> **Manager consolidated source review (26 Dec 2026): not accepted integration.**
+> **Manager consolidated source review (27 Dec 2026; R05): not accepted integration.**
 > Read [current status, exact component commits, evidence and known blockers](docs/review-snapshot/STATUS.md) first.
 > Dev4 remains sole authorized assembler. The original README below is historical;
 > its pending-source descriptions predate this review snapshot.
