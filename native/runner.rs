@@ -1,0 +1,262 @@
+// External native application harness, linked to the unchanged locked runtime.
+// Synthetic identities/funding; no network or host/Casper authority.
+use crypto::rust::{hash::blake2b512_random::Blake2b512Random, public_key::PublicKey};
+use models::rhoapi::{
+    g_unforgeable::UnfInstance, BindPattern, GDeployerId, GUnforgeable, ListParWithRandom, Par,
+    TaggedContinuation,
+};
+use rholang::rust::interpreter::{
+    accounting::{
+        costs::Cost,
+        membrane::{Funding, MembraneMeter},
+        rev_stack::{seal::SealRecord, RevAmount, WalletOwner},
+    },
+    external_services::ExternalServices,
+    matcher::r#match::Matcher,
+    rho_runtime::{create_replay_rho_runtime, create_rho_runtime, RhoRuntime, RhoRuntimeImpl},
+    rho_type::{RhoBoolean, RhoByteArray, RhoString, RhoTuple2},
+    system_processes::DeployData,
+    test_utils::resources::replay_charged,
+};
+use rspace_plus_plus::rspace::{
+    rspace::RSpace,
+    shared::{
+        in_mem_store_manager::InMemoryStoreManager, key_value_store_manager::KeyValueStoreManager,
+    },
+    trace::event::{Event, IOEvent},
+};
+use serde_json::{json, Value};
+use std::{collections::HashMap, fs, path::Path, sync::Arc};
+
+const ALICE: [u8; 65] = [4; 65];
+const PHLO: i64 = 100_000_000;
+const FUND: u64 = 1_000_000_000;
+struct LabFunding;
+impl Funding for LabFunding {
+    fn gates(&self, _: &SealRecord) -> bool {
+        true
+    }
+    fn limit(&self, _: &WalletOwner) -> RevAmount {
+        FUND
+    }
+}
+fn env() -> HashMap<String, Par> {
+    let id = Par {
+        unforgeables: vec![GUnforgeable {
+            unf_instance: Some(UnfInstance::GDeployerIdBody(GDeployerId {
+                public_key: ALICE.to_vec(),
+            })),
+        }],
+        ..Par::default()
+    };
+    HashMap::from([("rho:system:deployerId".into(), id)])
+}
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+fn initial() -> Cost {
+    Cost::create(PHLO, "p3r1meter lab")
+}
+fn rand(seed: u8) -> Blake2b512Random {
+    Blake2b512Random::create_from_bytes(&[seed; 32])
+}
+async fn prepare(runtime: &RhoRuntimeImpl, seed: u8, replay: bool) {
+    runtime
+        .set_deploy_data(DeployData {
+            timestamp: 1,
+            deployer_id: PublicKey::from_bytes(&ALICE),
+            deploy_id: vec![seed],
+            cosigners: vec![],
+            phlo_price: 1,
+            phlo_limit: PHLO as u64,
+        })
+        .await;
+    runtime.set_funding(Some(if replay {
+        MembraneMeter::replay(Arc::new(LabFunding))
+    } else {
+        MembraneMeter::play(Arc::new(LabFunding))
+    }));
+    runtime.cost.charge_storage_left_in_space();
+}
+async fn observe(runtime: &RhoRuntimeImpl, channel: &str, install: bool) -> Vec<Value> {
+    runtime
+        .get_data(&RhoString::create_par(channel.to_owned()))
+        .await
+        .iter()
+        .map(|datum| {
+            assert_eq!(datum.a.pars.len(), 1, "one datum payload expected");
+            let p = &datum.a.pars[0];
+            if install {
+                let (ok, detail) = RhoTuple2::unapply(p).expect("installation response tuple");
+                return if RhoBoolean::unapply(&ok).expect("installation result boolean") {
+                    let hash = RhoByteArray::unapply(&detail).expect("accepted digest");
+                    assert_eq!(hash.len(), 32);
+                    json!({"accepted":hex(&hash)})
+                } else {
+                    json!({"refused": RhoString::unapply(&detail).expect("refusal reason")})
+                };
+            }
+            if let Some(b) = RhoBoolean::unapply(p) {
+                json!(b)
+            } else if let Some(s) = RhoString::unapply(p) {
+                json!(s)
+            } else {
+                panic!("unexpected observation type: {p:?}")
+            }
+        })
+        .collect()
+}
+fn assert_expected(obs: &[Value], expected: &Value, install: bool) {
+    if install && expected == "accepted" {
+        assert!(
+            obs.len() == 1 && obs[0]["accepted"].is_string(),
+            "install expected accepted, got {obs:?}"
+        );
+    } else if expected.is_null() {
+        assert!(obs.is_empty(), "expected no observation: {obs:?}");
+    } else {
+        assert_eq!(obs, &[expected.clone()], "independent expected observation");
+    }
+}
+fn text<'a>(value: &'a Value, key: &str) -> &'a str {
+    value[key]
+        .as_str()
+        .unwrap_or_else(|| panic!("required string {key}"))
+}
+fn main() {
+    let args: Vec<_> = std::env::args().collect();
+    assert_eq!(args.len(), 2, "usage: p3-native scenario.json");
+    let path = Path::new(&args[1]);
+    let scenario: Value =
+        serde_json::from_slice(&fs::read(path).expect("scenario bytes")).expect("scenario JSON");
+    tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(run(path.parent().unwrap(), scenario));
+}
+async fn run(dir: &Path, scenario: Value) {
+    let mut kvm = InMemoryStoreManager::new();
+    let stores = kvm.r_space_stores().await.expect("in-memory stores");
+    type Space = RSpace<Par, BindPattern, ListParWithRandom, TaggedContinuation>;
+    let (space, _) =
+        Space::create_with_replay(stores.clone(), Arc::new(Box::new(Matcher))).unwrap();
+    let (_, replay) = Space::create_with_replay(stores, Arc::new(Box::new(Matcher))).unwrap();
+    let mut play = create_rho_runtime(
+        space,
+        Arc::new(HashMap::new()),
+        true,
+        &mut vec![],
+        ExternalServices::noop(),
+    )
+    .await
+    .unwrap();
+    let mut follower = create_replay_rho_runtime(
+        replay,
+        Arc::new(HashMap::new()),
+        true,
+        &mut vec![],
+        ExternalServices::noop(),
+    )
+    .await
+    .unwrap();
+    play.set_seal_records(true);
+    follower.set_seal_records(true);
+    let mut prev = play.create_checkpoint().await.root;
+    follower.reset(&prev).await.unwrap();
+    let steps = scenario["steps"].as_array().expect("steps");
+    assert!((1..=255).contains(&steps.len()), "bounded seeds");
+    println!(
+        "{}",
+        json!({"scenario":scenario["label"],"topology":"one process, in-memory play plus replay, two worker threads, synthetic laboratory funding","initial_root":hex(&prev.bytes())})
+    );
+    for (idx, step) in steps.iter().enumerate() {
+        let seed = (idx + 1) as u8;
+        let body = fs::read_to_string(dir.join(text(step, "path"))).expect("step source");
+        let obs = text(step, "observation");
+        // These values are encoded as JSON string literals, compatible with ordinary rho strings.
+        let install = step.get("install").is_some();
+        let source = if install {
+            let name = serde_json::to_string(&step["install"]).unwrap();
+            let out = serde_json::to_string(obs).unwrap();
+            format!(
+                r#"new install(`rho:f1r3lang:theory:install`), ack in {{ install!({name}, "{}".hexToBytes(), *ack) | for (@r <- ack) {{ @{out}!(r) }} }}"#,
+                hex(body.as_bytes())
+            )
+        } else {
+            body.clone()
+        };
+        assert!(
+            step.get("expect").is_some(),
+            "explicit expected observation required"
+        );
+        assert!(
+            play.get_data(&RhoString::create_par(obs.into()))
+                .await
+                .is_empty(),
+            "observation must be fresh"
+        );
+        prepare(&play, seed, false).await;
+        let result = play
+            .evaluate(&source, initial(), env(), rand(seed))
+            .await
+            .expect("play evaluates");
+        assert!(result.errors.is_empty(), "play errors: {:?}", result.errors);
+        let log = play.take_event_log().await;
+        let comms = log.iter().filter(|e| matches!(e, Event::Comm(_))).count();
+        let guards: Vec<_> = log
+            .iter()
+            .flat_map(|e| match e {
+                Event::IoEvent(IOEvent::Produce(p)) => p.guard_charges.clone(),
+                Event::IoEvent(IOEvent::Consume(c)) => c.guard_charges.clone(),
+                _ => vec![],
+            })
+            .collect();
+        let pw = play.cost.comm_ledger().take_work();
+        let booked: u64 = pw.values().sum();
+        let shown = observe(&play, obs, install).await;
+        assert_expected(&shown, &step["expect"], install);
+        if let Some(n) = step["min_comms"].as_u64() {
+            assert!(comms as u64 >= n, "COMM count");
+        }
+        if let Some(n) = step["min_guard_records"].as_u64() {
+            assert!(guards.len() as u64 >= n, "guard charge count");
+        }
+        let root = play.create_checkpoint().await.root;
+        println!(
+            "{}",
+            json!({"step":idx+1,"path":step["path"],"source_bytes":source.len(),"input_bytes":body.len(),"expected":step["expect"],"observed":shown,"pre_root":hex(&prev.bytes()),"post_root":hex(&root.bytes()),"comm_count":comms,"log_count":log.len(),"cost":result.cost.value,"ledger_booked":booked,"guard_charges":format!("{guards:?}"),"actual_log":format!("{log:?}")})
+        );
+        prepare(&follower, seed, true).await;
+        let replayed = replay_charged(&mut follower, log, &source, initial(), env(), rand(seed))
+            .await
+            .expect("replay evaluates");
+        follower
+            .check_replay_data()
+            .await
+            .expect("all recorded COMM/events consumed");
+        assert!(
+            replayed.errors.is_empty(),
+            "replay errors: {:?}",
+            replayed.errors
+        );
+        let rw = follower.cost.comm_ledger().take_work();
+        let rbooked: u64 = rw.values().sum();
+        let rshown = observe(&follower, obs, install).await;
+        let rroot = follower.create_checkpoint().await.root;
+        assert_eq!(root, rroot, "same post-state root");
+        assert_eq!(shown, rshown, "same observed output");
+        assert_eq!(
+            result.cost.value as i128 + booked as i128,
+            replayed.cost.value as i128 + rbooked as i128,
+            "same total phlo including booked work"
+        );
+        println!(
+            "{}",
+            json!({"step":idx+1,"replay":"same root, observations, total phlo; recorded events consumed","root":hex(&rroot.bytes()),"observed":rshown,"cost":replayed.cost.value,"ledger_booked":rbooked})
+        );
+        prev = root;
+    }
+    println!("{}", json!({"result":"PASS","scope":scenario["label"]}));
+}

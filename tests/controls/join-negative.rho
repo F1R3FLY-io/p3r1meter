@@ -1,0 +1,5 @@
+new s : W, t : W in {
+  for (@W:E`${c}` <- s & @W:E`${d}` <- t where d matches (W:E`w(${c})`)) {
+    @"p3.control.negative"!(true)
+  } | s!(W:E`a`) | t!(W:E`w(b)`)
+}

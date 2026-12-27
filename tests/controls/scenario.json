@@ -1,0 +1,8 @@
+{
+  "label": "W transport smoke control; NOT C rule adequacy",
+  "steps": [
+    {"install": "W", "path": "W.ddl", "observation": "p3.install.W", "expect": "accepted"},
+    {"path": "join-positive.rho", "observation": "p3.control.positive", "expect": true, "min_comms": 1},
+    {"path": "join-negative.rho", "observation": "p3.control.negative", "expect": null}
+  ]
+}

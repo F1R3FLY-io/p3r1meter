@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "application_base": "a542794677169a1ed1576bf36f2aaa96de5d57dc",
+  "application_base_tree": "be08acf690b1879859c5e6cc2746a83078f1b126",
+  "repository": "https://github.com/F1R3FLY-io/f1r3node-rust.git",
+  "branch_context": "f1r3lang-ca/second-drop-opt",
+  "commit": "946db6b7bd119a928300b1bce529093d4afa5234",
+  "tree": "5450d0e17e7c39b7d4aa02cec7eb6af813eaab11",
+  "cargo_lock_sha256": "805ff5ed333f3b6f1c4a4d09c7dcff023cc78dd5cc7c74adbe982dedc26b0de5",
+  "rust": "1.97.0",
+  "feature": "f1r3lang-ddl",
+  "mettail": "8617ef98311f49623bdb90a261fc4bb7668c216a",
+  "rholang_rs": "360a286142421d349504fdedce0f2d5d8e78391f"
+}
