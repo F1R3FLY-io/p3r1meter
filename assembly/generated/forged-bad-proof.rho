@@ -10,10 +10,10 @@ new inB,inC,inD,oldB,product,registry,needed,checkedInput,oneScope,
        @CProofSlice:Rec`all(r(133),r(200))` <- allTerm &
        @active,@cs,@ci,@cg,@cr,@cl,@cp <- registry &
        @required <- needed) {
-    if (active && status == "ok" && required == "2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b" &&
-        sc == "2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b" && inv == "new" && role == "All" && slot == "BCD" &&
-        g == 133 && pr == 201 && cs == sc && ci == inv &&
-        cg == g && cr == role && cl == slot && cp == pr) {
+    if (active and status == "ok" and required == "2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b" and
+        sc == "2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b" and inv == "new" and role == "All" and slot == "BCD" and
+        g == 133 and pr == 201 and cs == sc and ci == inv and
+        cg == g and cr == role and cl == slot and cp == pr) {
       oneScope!(required) | oneTerm!(CProofSlice:Rec`one(r(132),keyOpen(BCD),r(201))`) | manifestTerm!(CProofSlice:Rec`manifest(r(84),0,BCD,i(0),r(206),r(202),1)`)
     } else {
       registry!(active,cs,ci,cg,cr,cl,cp) | needed!(required) |
@@ -23,8 +23,8 @@ new inB,inC,inD,oldB,product,registry,needed,checkedInput,oneScope,
   for (@CProofSlice:Rec`one(r(132),keyOpen(BCD),r(201))` <- oneTerm &
        @CProofSlice:Rec`manifest(r(${h:Int}),${target:Int},BCD,i(${anchor:Int}),r(${tupleRef:Int}),r(${wref:Int}),${mdepth:Int})` <- manifestTerm &
        @acceptedScope <- oneScope) {
-    if (acceptedScope == "2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b" && h == 84 && target == 0 &&
-        anchor == 0 && tupleRef == 206 && wref == 202 && mdepth == 1) {
+    if (acceptedScope == "2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b" and h == 84 and target == 0 and
+        anchor == 0 and tupleRef == 206 and wref == 202 and mdepth == 1) {
       @"p3r1meter/assembly/observation"!([acceptedScope,h,target,"BCD",anchor,tupleRef,wref,mdepth])
     }
   }

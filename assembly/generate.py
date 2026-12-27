@@ -152,6 +152,9 @@ new inB,inC,inD,oldB,product,registry,needed,checkedInput,oneScope,
 def spec(ch,vals,indexed=False):
     return {'channel':PREFIX+ch,'expect':vals,'indexed':indexed}
 def write_case(name, source, checks):
+    # Pinned rholang-rs uses Rho boolean "and"/"or", not Rust-style &&/||.
+    # Preserve the <||> guarded modality unchanged.
+    source=source.replace('&&','and').replace(' || ',' or ')
     (DEST/(name+'.rho')).write_text(source)
     d={'label':name,'steps':[
         {'install':'CProofSlice','path':'../../../theories/CProofSlice.theory','observation':PREFIX+'install','expect':'accepted'},
