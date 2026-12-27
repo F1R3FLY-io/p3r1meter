@@ -1,0 +1,31 @@
+// Dev3 R02 finite actual G / scan candidate; one-shot continuation unroll.
+new ack0,ack1,gate0,gate1,queueB0A,queueB0C,queueB0D,queueB1A,queueB1C,queueB1D,queueC0A,queueC0B,queueC0D,queueC1A,queueC1B,queueC1D,queueD0A,queueD0B,queueD0C,queueD1A,queueD1B,queueD1C,readyB,silentA,stateB0,stateB1,stateB2,stateC0,stateD0 in {
+  stateB0!(-1,-1,-1,-1,-1,-1,-1) |
+       stateC0!(-1,-1,-1,-1,-1,-1,-1) |
+       stateD0!(-1,-1,-1,-1,-1,-1,-1) |
+       for (_ <- gate0 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateB0) { if (head == -1 and b0 == -1) { @"p3r1meter/dev3/g-prefix/work"!([0,"B","graph.init",head]) |
+       stateB1!(0,0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/create"!([0,"B",[0,"B",0,[],1]]) |
+       queueB0A!(0,"B",0,[],1,[[0,"B",0,[],1]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([0,"B","A",[0,"B",0,[],1],[[0,"B",0,[],1]]]) |
+       queueB0C!(0,"B",0,[],1,[[0,"B",0,[],1]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([2,"B","C",[0,"B",0,[],1],[[0,"B",0,[],1]]]) |
+       queueB0D!(0,"B",0,[],1,[[0,"B",0,[],1]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([3,"B","D",[0,"B",0,[],1],[[0,"B",0,[],1]]]) |
+       ack0!(true) } else { stateB1!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([0,"B","graph.init"]) |
+       ack0!(false) } } |
+       for (_ <- gate1 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateB1) { if (head == 0 and b0 == 0 and c0 == 1 and d0 == 2 and b1 == -1) { @"p3r1meter/dev3/g-prefix/work"!([1,"B","graph.wake",head]) |
+       stateB2!(1,b0,c0,d0,10,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/create"!([1,"B",[10,"B",1,[b0,c0,d0],13]]) |
+       queueB1A!(10,"B",1,[b0,c0,d0],13,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([10,"B","A",[10,"B",1,[b0,c0,d0],13],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]]) |
+       queueB1C!(10,"B",1,[b0,c0,d0],13,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([12,"B","C",[10,"B",1,[b0,c0,d0],13],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]]) |
+       queueB1D!(10,"B",1,[b0,c0,d0],13,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([13,"B","D",[10,"B",1,[b0,c0,d0],13],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]]) |
+       ack1!(true) } else { stateB2!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([1,"B","graph.wake"]) |
+       ack1!(false) } } |
+       gate0!(true) | for (@ok <- ack0) { if (ok) { gate1!(true) | for (@ok <- ack1) { if (ok) { @"p3r1meter/dev3/g-prefix/end"!([2,"bounded-prefix-finished"]) } else { @"p3r1meter/dev3/g-prefix/stop"!([1,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([0,"refused"]) } }
+}
