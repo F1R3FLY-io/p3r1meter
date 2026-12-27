@@ -1,0 +1,33 @@
+  -- Finite specialization of the R02 graph/goal obligations, not a general native verifier.
+  -- h0 is bound by the independent adapter to the exact six-body view and expected scope.
+  Types { NContext; NBody; NDepth; NPath; NCmp; NGoal; NLeaf; NMachine; }
+  Exports { NContext; NBody; NDepth; NPath; NCmp; NGoal; NLeaf; NMachine; }
+  Terms {
+    NH0 . |- "h0" : NContext;
+    NHOther . |- "hOther" : NContext;
+    NB0 . |- "B0" : NBody;
+    NC0 . |- "C0" : NBody;
+    ND0 . |- "D0" : NBody;
+    NB1 . |- "B1" : NBody;
+    NC1 . |- "C1" : NBody;
+    ND1 . |- "D1" : NBody;
+    NZ . |- "d0" : NDepth;
+    NS . |- "d1" : NDepth;
+    NSelf . b:NBody |- "sf(" b ")" : NPath;
+    NEdge . x:NBody, y:NBody |- "ed(" x "," y ")" : NPath;
+    NCmp1 . p:NPath |- "c1(" p ")" : NCmp;
+    NCmp2 . p:NPath, q:NPath |- "c2(" p "," q ")" : NCmp;
+    NG . h:NContext, p:Author, o:Open, s:Sign, k:Val, b:NBody |- "ng(" h "," p "," o "," s "," k "," b ")" : NGoal;
+    NL . g:NGoal, a:NBody, path:NPath, comps:NCmp |- "lf(" g "," a "," path "," comps ")" : NLeaf;
+    NStart . g:NGoal, j:Open, r:NDepth, m:NDepth, x:NLeaf, y:NLeaf, z:NLeaf |- "go(" g "," j "," r "," m "," x "," y "," z ")" : NMachine;
+    NCheckB . x:NLeaf, y:NLeaf, z:NLeaf |- "ckB(" x "," y "," z ")" : NMachine;
+    NCheckC . y:NLeaf, z:NLeaf |- "ckC(" y "," z ")" : NMachine;
+    NCheckD . z:NLeaf |- "ckD(" z ")" : NMachine;
+    NComplete . h:NContext, b:NBody, j:Open, x:NBody, y:NBody, z:NBody |- "done(" h "," b "," j "," x "," y "," z ")" : NMachine;
+  }
+  Rewrites {
+    BeginStrict : (NStart (NG (NH0) (DCtorB) (KCtorABCD) (KCtorPos) (KCtorT) (NB0)) (KCtorBCD) (NZ) (NS) X Y Z) ~> (NCheckB X Y Z);
+    CheckB : (NCheckB (NL (NG (NH0) (DCtorB) (KCtorBCD) (KCtorPos) (KCtorT) (NB0)) (NB1) (NEdge (NB1) (NB0)) (NCmp2 (NSelf (NB0)) (NEdge (NB1) (NB0)))) Y Z) ~> (NCheckC Y Z);
+    CheckC : (NCheckC (NL (NG (NH0) (DCtorC) (KCtorBCD) (KCtorPos) (KCtorT) (NB0)) (NC1) (NEdge (NC1) (NB0)) (NCmp1 (NSelf (NB0)))) Z) ~> (NCheckD Z);
+    CheckD : (NCheckD (NL (NG (NH0) (DCtorD) (KCtorBCD) (KCtorPos) (KCtorT) (NB0)) (ND1) (NEdge (ND1) (NB0)) (NCmp1 (NSelf (NB0))))) ~> (NComplete (NH0) (NB0) (KCtorBCD) (NB1) (NC1) (ND1));
+  }

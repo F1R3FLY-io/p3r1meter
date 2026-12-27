@@ -1,0 +1,40 @@
+// Proposed test-only integration fixture for Dev4/IR; only on authorized
+// disposable node copy at 946db6b..., not applied by Dev1.
+// C_SLICE_APP points at app checkout. Existing native tests remain unmodified.
+#![cfg(feature = "f1r3lang-ddl")]
+use rholang::rust::interpreter::f1r3lang_ddl::{
+    parse_theory, parse_module, elaborate_module, theory_install_outcome,
+    stored_theory_image, category, parse_term_template_readings_of, RuntimeTemplatePiece,
+};
+use rholang::rust::interpreter::f1r3lang_oslf::stored_theory_logic;
+
+#[test]
+fn c_slice_node_admission_and_literal_readings() {
+    let dir=std::path::PathBuf::from(std::env::var("C_SLICE_APP").unwrap());
+    let t=std::fs::read_to_string(dir.join("theories/CProofSlice.theory")).unwrap();
+    let m=std::fs::read_to_string(dir.join("theories/CComponents.module")).unwrap();
+    parse_theory(&t).expect("standalone parse");
+    parse_module(&m).expect("module parse");
+    elaborate_module("CComponents.module",&[("CComponents.module",&m)]).expect("module elaboration");
+    let stored=theory_install_outcome("CProofSlice",t.as_bytes()).expect("standalone node admission");
+    println!("stored theory hash {:?}",stored.hash);
+    let im=stored_theory_image(&stored).expect("stored runtime parser image");
+    for (file,sort) in [("records.tsv","Rec"),("native-cases.tsv","NMachine")] {
+        let cat=category(&im,sort).expect("sort");
+        let mut n=0;
+        for row in std::fs::read_to_string(dir.join("tests/dev1").join(file)).unwrap().lines() {
+            let cols=row.split('\t').collect::<Vec<_>>();
+            let body=cols.last().unwrap();
+            let parses=parse_term_template_readings_of(&im,cat,
+                &[RuntimeTemplatePiece::Text(body.to_string())],&[],body.len())
+                .unwrap_or_else(|e|panic!("{}: {e}",cols[0]));
+            assert_eq!(parses.len(),1,"{}",cols[0]);
+            n+=1;
+        }
+        println!("{file}: {n} literal single readings");
+    }
+    let logic=stored_theory_logic(&stored).expect("generated node image");
+    assert_eq!(logic.image.rules.len(),4);
+    println!("logic digest {:?}",logic.digest);
+    // Direct API test, not runtime install ACK, guard, replay, or host event.
+}

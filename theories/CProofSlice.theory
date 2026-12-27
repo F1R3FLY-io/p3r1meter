@@ -1,0 +1,100 @@
+Theory CProofSlice() {
+  Types { Author; Ref; Id; Rec; Key; Open; Sign; Val; }
+  Exports { Author; Ref; Id; Rec; Key; Open; Sign; Val; }
+  Terms {
+    DCtorA .  |- "A" : Author;
+    DCtorB .  |- "B" : Author;
+    DCtorC .  |- "C" : Author;
+    DCtorD .  |- "D" : Author;
+    DCtorR . x0:Int |- "r(" x0 ")" : Ref;
+    DCtorI . x0:Int |- "i(" x0 ")" : Id;
+    DCtorNil .  |- "nil" : Rec;
+    DCtorItem . x0:Int, x1:Ref |- "item(" x0 "," x1 ")" : Rec;
+    DCtorLink . x0:Ref, x1:Ref |- "link(" x0 "," x1 ")" : Rec;
+    DCtorKeyMember . x0:Author |- "keyMember(" x0 ")" : Key;
+    DCtorKeyChild . x0:Int |- "keyChild(" x0 ")" : Key;
+    DCtorSlot . x0:Key, x1:Ref, x2:Ref |- "slot(" x0 "," x1 "," x2 ")" : Rec;
+    DCtorBody . x0:Id, x1:Author, x2:Int, x3:Ref, x4:Int |- "body(" x0 "," x1 "," x2 "," x3 "," x4 ")" : Rec;
+    DCtorAuth . x0:Id, x1:Int |- "auth(" x0 "," x1 ")" : Rec;
+    DCtorView . x0:Ref, x1:Ref |- "view(" x0 "," x1 ")" : Rec;
+    DCtorCtx . x0:Int, x1:Ref, x2:Int |- "ctx(" x0 "," x1 "," x2 ")" : Rec;
+    DCtorCl . x0:Ref, x1:Id, x2:Ref |- "cl(" x0 "," x1 "," x2 ")" : Rec;
+    DCtorPath . x0:Ref, x1:Id, x2:Id, x3:Ref |- "path(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+    DCtorCmpL . x0:Ref, x1:Id, x2:Id, x3:Ref |- "cmpL(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+    DCtorCmpR . x0:Ref, x1:Id, x2:Id, x3:Ref |- "cmpR(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+    DCtorAbs . x0:Ref, x1:Id, x2:Id, x3:Ref |- "abs(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+    DCtorFork . x0:Ref, x1:Id, x2:Id, x3:Ref, x4:Ref |- "fork(" x0 "," x1 "," x2 "," x3 "," x4 ")" : Rec;
+    DCtorAp . x0:Ref, x1:Id, x2:Id, x3:Ref, x4:Ref, x5:Ref |- "ap(" x0 "," x1 "," x2 "," x3 "," x4 "," x5 ")" : Rec;
+    DCtorApAbsent . x0:Ref, x1:Id, x2:Id, x3:Ref |- "apAbsent(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+    DCtorApFork . x0:Ref, x1:Id, x2:Id, x3:Ref, x4:Ref |- "apFork(" x0 "," x1 "," x2 "," x3 "," x4 ")" : Rec;
+  }
+  Terms {
+    KCtorABC .  |- "ABC" : Open;
+    KCtorABD .  |- "ABD" : Open;
+    KCtorACD .  |- "ACD" : Open;
+    KCtorBCD .  |- "BCD" : Open;
+    KCtorABCD .  |- "ABCD" : Open;
+    KCtorPos .  |- "pos" : Sign;
+    KCtorNeg .  |- "neg" : Sign;
+    KCtorF .  |- "f" : Val;
+    KCtorB .  |- "b" : Val;
+    KCtorT .  |- "t" : Val;
+    KCtorKeyOpen . x0:Open |- "keyOpen(" x0 ")" : Key;
+    KCtorConstant . x0:Val |- "constant(" x0 ")" : Rec;
+    KCtorAtom . x0:Int |- "atom(" x0 ")" : Rec;
+    KCtorApAtom . x0:Id |- "apAtom(" x0 ")" : Rec;
+    KCtorNotF . x0:Ref |- "notF(" x0 ")" : Rec;
+    KCtorBoxF . x0:Ref |- "boxF(" x0 ")" : Rec;
+    KCtorDiaF . x0:Ref |- "diaF(" x0 ")" : Rec;
+    KCtorAllF . x0:Ref |- "allF(" x0 ")" : Rec;
+    KCtorExF . x0:Ref |- "exF(" x0 ")" : Rec;
+    KCtorAndF . x0:Ref, x1:Ref |- "andF(" x0 "," x1 ")" : Rec;
+    KCtorOrF . x0:Ref, x1:Ref |- "orF(" x0 "," x1 ")" : Rec;
+    KCtorGoal . x0:Ref, x1:Author, x2:Open, x3:Sign, x4:Val, x5:Ref |- "goal(" x0 "," x1 "," x2 "," x3 "," x4 "," x5 ")" : Rec;
+    KCtorUnit . x0:Ref |- "unit(" x0 ")" : Rec;
+    KCtorRow . x0:Ref, x1:Int |- "row(" x0 "," x1 ")" : Rec;
+    KCtorApby . x0:Ref, x1:Id, x2:Ref |- "apby(" x0 "," x1 "," x2 ")" : Rec;
+    KCtorApbyn . x0:Ref, x1:Ref |- "apbyn(" x0 "," x1 ")" : Rec;
+    KCtorWrap . x0:Ref, x1:Ref |- "wrap(" x0 "," x1 ")" : Rec;
+    KCtorAll . x0:Ref, x1:Ref |- "all(" x0 "," x1 ")" : Rec;
+    KCtorOne . x0:Ref, x1:Key, x2:Ref |- "one(" x0 "," x1 "," x2 ")" : Rec;
+    KCtorWeak . x0:Ref, x1:Ref |- "weak(" x0 "," x1 ")" : Rec;
+  }
+  Terms {
+    CCtorManifest . x0:Ref, x1:Int, x2:Open, x3:Id, x4:Ref, x5:Ref, x6:Int |- "manifest(" x0 "," x1 "," x2 "," x3 "," x4 "," x5 "," x6 ")" : Rec;
+    CCtorChild . x0:Ref, x1:Ref, x2:Id, x3:Ref |- "child(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+  }
+  -- Finite specialization of the R02 graph/goal obligations, not a general native verifier.
+  -- h0 is bound by the independent adapter to the exact six-body view and expected scope.
+  Types { NContext; NBody; NDepth; NPath; NCmp; NGoal; NLeaf; NMachine; }
+  Exports { NContext; NBody; NDepth; NPath; NCmp; NGoal; NLeaf; NMachine; }
+  Terms {
+    NH0 . |- "h0" : NContext;
+    NHOther . |- "hOther" : NContext;
+    NB0 . |- "B0" : NBody;
+    NC0 . |- "C0" : NBody;
+    ND0 . |- "D0" : NBody;
+    NB1 . |- "B1" : NBody;
+    NC1 . |- "C1" : NBody;
+    ND1 . |- "D1" : NBody;
+    NZ . |- "d0" : NDepth;
+    NS . |- "d1" : NDepth;
+    NSelf . b:NBody |- "sf(" b ")" : NPath;
+    NEdge . x:NBody, y:NBody |- "ed(" x "," y ")" : NPath;
+    NCmp1 . p:NPath |- "c1(" p ")" : NCmp;
+    NCmp2 . p:NPath, q:NPath |- "c2(" p "," q ")" : NCmp;
+    NG . h:NContext, p:Author, o:Open, s:Sign, k:Val, b:NBody |- "ng(" h "," p "," o "," s "," k "," b ")" : NGoal;
+    NL . g:NGoal, a:NBody, path:NPath, comps:NCmp |- "lf(" g "," a "," path "," comps ")" : NLeaf;
+    NStart . g:NGoal, j:Open, r:NDepth, m:NDepth, x:NLeaf, y:NLeaf, z:NLeaf |- "go(" g "," j "," r "," m "," x "," y "," z ")" : NMachine;
+    NCheckB . x:NLeaf, y:NLeaf, z:NLeaf |- "ckB(" x "," y "," z ")" : NMachine;
+    NCheckC . y:NLeaf, z:NLeaf |- "ckC(" y "," z ")" : NMachine;
+    NCheckD . z:NLeaf |- "ckD(" z ")" : NMachine;
+    NComplete . h:NContext, b:NBody, j:Open, x:NBody, y:NBody, z:NBody |- "done(" h "," b "," j "," x "," y "," z ")" : NMachine;
+  }
+  Rewrites {
+    BeginStrict : (NStart (NG (NH0) (DCtorB) (KCtorABCD) (KCtorPos) (KCtorT) (NB0)) (KCtorBCD) (NZ) (NS) X Y Z) ~> (NCheckB X Y Z);
+    CheckB : (NCheckB (NL (NG (NH0) (DCtorB) (KCtorBCD) (KCtorPos) (KCtorT) (NB0)) (NB1) (NEdge (NB1) (NB0)) (NCmp2 (NSelf (NB0)) (NEdge (NB1) (NB0)))) Y Z) ~> (NCheckC Y Z);
+    CheckC : (NCheckC (NL (NG (NH0) (DCtorC) (KCtorBCD) (KCtorPos) (KCtorT) (NB0)) (NC1) (NEdge (NC1) (NB0)) (NCmp1 (NSelf (NB0)))) Z) ~> (NCheckD Z);
+    CheckD : (NCheckD (NL (NG (NH0) (DCtorD) (KCtorBCD) (KCtorPos) (KCtorT) (NB0)) (ND1) (NEdge (ND1) (NB0)) (NCmp1 (NSelf (NB0))))) ~> (NComplete (NH0) (NB0) (KCtorBCD) (NB1) (NC1) (ND1));
+  }
+}

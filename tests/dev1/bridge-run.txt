@@ -1,0 +1,13 @@
+PASS exact manifest/All/One and three leaves; 3 terminal/pending controls, 4 invalid terminal rejections
+BCD-positive Holds 196
+wrong-outer-index DoesNotHold 196
+wrong-context DoesNotHold 200
+wrong-coalition DoesNotHold 196
+wrong-sign DoesNotHold 196
+wrong-bound DoesNotHold 196
+reflexive-not-strict DoesNotHold 183
+duplicate-B-factor DoesNotHold 206
+wrong-leaf-path DoesNotHold 196
+incomplete-comparison DoesNotHold 186
+forged-terminal DoesNotHold 24
+skipped-start DoesNotHold 164
