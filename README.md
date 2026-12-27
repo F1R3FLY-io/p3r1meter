@@ -7,10 +7,11 @@ modify the node, introduce a consensus host gate, or establish production safety
 
 ## Current assembly status
 
-Dev 4 owns the application assembly. At this initial scaffold, the executable
+Dev 4 owns the application assembly. The first executable
 control is a small W theory transport/reaching-guard specimen, **not** the C BCD
-proof calculation. It exercises real installed-theory evaluation when built and
-run. Dev 1's DDL components, Dev 2's CFL program, and Dev 3's exact scenario
+proof calculation. On the pinned runtime the existing theory-install controls
+passed 21/0/0 and the external W scenario passed actual play/replay. See
+[the concrete native smoke receipt](docs/native-control-receipt.md). Dev 1's DDL components, Dev 2's CFL program, and Dev 3's exact scenario
 are pending exact reviewed input commits through Manager. Their source files
 and inference claims are not fabricated here. Gate 1 and Gate 2 remain open.
 See the Manager receipt for actual results; a source fixture is not a test pass.
@@ -59,10 +60,12 @@ scripts/runtime.sh run tests/controls/scenario.json | tee logs/w-control.jsonl
 ```
 
 The external runner links directly to rlib artifacts from the locked workspace
-Cargo build, via rustc using the exact same toolchain and recorded Cargo
+Cargo build of the existing theory-install test target (--no-run), via rustc using the exact same toolchain and recorded Cargo
 artifact/native-search paths. It neither resolves a second dependency graph nor
 adds a new test target to the node. It fails closed if identical crate names
-resolve to ambiguous artifacts. Ordinary node file CLI in this pin precompiles
+resolve to ambiguous artifacts; there are two locked serde_json feature variants,
+and the app explicitly selects 1.0.157 with arbitrary_precision/default/raw_value/std
+for app-only JSON (not a runtime interface type). Ordinary node file CLI in this pin precompiles
 before invoking installed-theory evaluation; that is not a sufficient substitute.
 
 The runner constructs real in-memory RSpace play/replay runtimes, no external
@@ -86,7 +89,9 @@ is established by this topology.
 
 The W control installs a tiny theory, checks a join that compares a later
 bound value against the earlier captured term, and checks a well-formed
-nonmatching value yields no observation. This is an actual transport/control
+nonmatching value yields no observation. The manifest additionally requires
+exactly one recorded COMM on the positive join, zero on the negative join, and
+one non-starved paid guard record in each (guard failure is not starvation). This is an actual transport/control
 fixture only, not C rule verification. Do not label its result Gate 1.
 
 ## Component intake and gates

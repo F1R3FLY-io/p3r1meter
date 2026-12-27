@@ -13,6 +13,12 @@ for line in pathlib.Path(log).read_text().splitlines():
     msg = json.loads(line)
     if msg.get("reason") == "compiler-artifact":
         name = msg["target"]["name"].replace("-", "_")
+        if name == "serde_json":
+            # Cargo has separate host/target (feature-unified) artifacts for this
+            # locked package. Use the exact declared variant for app-only JSON;
+            # JSON Values never cross the runtime API boundary.
+            if msg["package_id"].split("#")[-1] != "serde_json@1.0.157" or set(msg["features"]) != {"arbitrary_precision", "default", "raw_value", "std"}:
+                continue
         if name in needed and "lib" in msg["target"]["kind"]:
             artifacts[name].update(p for p in msg["filenames"] if p.endswith(".rlib"))
     elif msg.get("reason") == "build-script-executed":

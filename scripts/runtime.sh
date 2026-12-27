@@ -60,7 +60,7 @@ case "${1:-}" in
     trap verify EXIT
     mkdir -p "$app/.local"
     cd "$P3_RUNTIME"
-    cargo +"$(get rust)" build --locked -p rholang --features "$(get feature)" --lib --message-format=json > "$app/.local/build.jsonl"
+    cargo +"$(get rust)" test --locked -p rholang --features "$(get feature)" --test f1r3lang_theory_install --no-run --message-format=json > "$app/.local/build.jsonl"
     python3 "$app/scripts/link-runner.py" "$app/.local/build.jsonl" "$app/native/runner.rs" "$app/.local/p3-native" "$(get rust)"
     ;;
   run)

@@ -220,6 +220,13 @@ async fn run(dir: &Path, scenario: Value) {
         if let Some(n) = step["min_comms"].as_u64() {
             assert!(comms as u64 >= n, "COMM count");
         }
+        if let Some(n) = step["exact_comms"].as_u64() {
+            assert_eq!(comms as u64, n, "exact COMM count");
+        }
+        if let Some(expected) = step.get("nonstarved_guards").and_then(Value::as_u64) {
+            assert_eq!(guards.len() as u64, expected, "guard record count");
+            assert!(guards.iter().all(|g| !g.starved), "guard budget starvation");
+        }
         if let Some(n) = step["min_guard_records"].as_u64() {
             assert!(guards.len() as u64 >= n, "guard charge count");
         }
