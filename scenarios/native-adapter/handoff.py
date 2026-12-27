@@ -19,8 +19,11 @@ def q(x):return json.dumps(x,separators=(',',':'))
 FIELDS=['profile','domain','tableId','context','targetId','prior','gen','stageId','scan','anchorId','provedB','provedC','provedD','snapshot']
 KINDS=('guard','product-completed','observation','discharged','retained','diagnostic','retirement','terminal')
 # Read-only descriptor attribution; never grant or inject into these names.
-ATTEMPT_CHANNELS=('inB','inC','inD','leafB','leafC','leafD','machine','sB','sC','sD',
-                  'checkedInput','registry','product','allTerm','permit','oneTerm','manifestTerm','finalPermit','seal','fakeSeal')
+# Native rule 5 forbids typed name extrusion: never pass leaf/machine/slot/
+# All/One/Manifest channels as values. Never disclose the private proof seal.
+# Attribute typed joins by the ordinary companion channels and the actual
+# raw receive/arity; the remaining typed channel hashes stay opaque.
+ATTEMPT_CHANNELS=('inB','inC','inD','checkedInput','registry','product','permit','finalPermit')
 
 def native_binding(body,plan,prefix,mode):
     """Append actual receiver within Dev3's private readyB lexical root."""
@@ -232,28 +235,36 @@ class HandoffAdapter(Adapter):
                       'actual current diagnostic descriptor Produce '+n)
             desc_sources[n]=found
         hashes['needed']=get_row(rows,'proof/needed')['channel_hash']
-        def comm(*names):
+        def comm(*names,arity=None):
+            fixed={hashes[n] for n in names}; expected=len(names) if arity is None else arity
             actual=one([e for e in res['events'] if e['kind']=='comm' and
-                       sorted(e['channel_hashes'])==sorted(hashes[n] for n in names)],'exact private channel join '+str(names))
-            need(len(actual['produces'])==len(names),'actual consuming join arity differs')
-            return actual
-        links={'factor_metadata_join':comm('inB','inC','inD'),'typed_leaf_join':comm('leafB','leafC','leafD')}
+                       fixed <= set(e['channel_hashes']) and len(e['channel_hashes'])==expected],
+                       'exact companion channels/arity '+str(names))
+            need(len(actual['produces'])==expected,'actual consuming join arity differs')
+            return {'comm':actual,'known_companions':list(names),
+                    'opaque_channel_hashes':[h for h in actual['channel_hashes'] if h not in fixed]}
+        links={'factor_metadata_join':comm('inB','inC','inD')}
+        guard=one(guards,'actual native guard annotation')
+        matched=[e for e in res['events'] if e['kind']=='comm' and e['consume_hash']==guard['receive']]
         if verdict=='NAMED_GUARD_STARVED_PENDING_NOT_REFUSAL':
-            need(not any(e['kind']=='comm' and hashes['machine'] in e['channel_hashes'] for e in res['events']),
-                 'starved guard cannot consume actual machine')
+            need(not matched,'starved guard cannot consume actual machine')
         else:
-            guard=one(guards,'actual guard annotation')
-            g=comm('machine');need(g['consume_hash']==guard['receive'],'actual paid guard / machine receive identity')
-            links.update(guard_machine=g,typed_slots_register=comm('sB','sC','sD','checkedInput','registry'),
+            g=one(matched,'actual paid guard receive COMM')
+            need(len(g['channel_hashes'])==1 and len(g['produces'])==1,'guard receive arity')
+            links.update(guard_machine={'comm':g,'guard_charge':guard,'opaque_channel_hashes':g['channel_hashes']},
+                         typed_slots_register=comm('checkedInput','registry',arity=5),
                          product_seal_check=comm('product','registry'))
             if verdict=='REJECTED_WRONG_SEAL_RETAINED':
                 links['rejection_retains_job']=comm('needed')
-                need(not any(e['kind']=='comm' and (hashes['allTerm'] in e['channel_hashes'] or hashes['oneTerm'] in e['channel_hashes']) for e in res['events']),
-                     'rejected product consumed strict term')
+                # Permit/finalPermit are untyped private names; absence of
+                # their consumption plus absence of W is the bounded discriminator.
+                need(not any(e['kind']=='comm' and (hashes['permit'] in e['channel_hashes'] or hashes['finalPermit'] in e['channel_hashes']) for e in res['events']),
+                     'rejected product consumed strict permit')
             else:
-                links.update(typed_all_to_one=comm('allTerm','permit'),
-                             consuming_strict_terminal=comm('oneTerm','manifestTerm','finalPermit','registry','needed'))
-        return {'private_channel_hashes':hashes,'actual_descriptor_produces':desc_sources,'actual_comms':links}
+                links.update(typed_all_to_one=comm('permit',arity=2),
+                             consuming_strict_terminal=comm('finalPermit','registry','needed',arity=5))
+        return {'untyped_private_channel_hashes':hashes,'actual_descriptor_produces':desc_sources,
+                'actual_comms':links,'qualification':'typed channels remain opaque; exact source, native rule 5, companion joins and guard hash only'}
     def success(self,rows,physical,scope,inv):
         b=self.binding
         self.exactly(rows,physical+'/observation',[scope,84,0,'BCD',0,206,202,1])
