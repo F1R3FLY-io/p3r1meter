@@ -11,14 +11,17 @@ f1r3lang-ddl --test f1r3lang_theory_install` returned 0: **21 passed,
 0 failed, 0 ignored**, 5.06 seconds test execution (7m45.968s including
 rebuild after privately provisioning CMake).
 First build attempt stopped before running tests at libz-ng-sys missing CMake.
-No original test changed.
+No original test changed. Additional existing target guard_replay_commit_spec
+returned 0: **7 passed, 0 failed, 0 ignored** (33.47 s test execution,
+43.868 s command), including forged false-guard COMM refusal and true-root replay.
+Total across the two existing focused controls: 28/0/0.
 
 External runner built via `scripts/runtime.sh build` (9.066 s, exit 0),
 then `scripts/runtime.sh run tests/controls/scenario.json` (4.158 s, exit 0).
 Actual installed-theory in-memory control and replay; not the C proof or
 a standard network node deployment. Each row below is observed in that run.
-Both play and replay consumed the matching recorded events; exact root and
-observation checked. Cost columns are evaluator-cost + booked COMM work,
+Play generated the actual log; replay consumed those recorded events,
+and exact root and observation equality was checked. Cost columns are evaluator-cost + booked COMM work,
 with equal total per recorded run (individual attribution splits can differ).
 
 | Step | Manifest expected | Observed | COMM / events | Guard record | Play split = total | Replay split = total |
