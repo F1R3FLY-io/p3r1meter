@@ -6,13 +6,16 @@ Fail closed on ambiguous crate artifacts. Build JSON is private generated data.
 """
 import json, pathlib, subprocess, sys
 log, source, output, toolchain = sys.argv[1:]
-needed = {"crypto", "models", "rholang", "rspace_plus_plus", "tokio", "serde_json"}
+needed = {"crypto", "models", "rholang", "rspace_plus_plus", "tokio", "serde_json", "prost"}
 artifacts = {x: set() for x in needed}
 native = set()
 for line in pathlib.Path(log).read_text().splitlines():
     msg = json.loads(line)
     if msg.get("reason") == "compiler-artifact":
         name = msg["target"]["name"].replace("-", "_")
+        if name == "prost" and (not msg["package_id"].endswith("#prost@0.14.4") or set(msg["features"]) != {"default", "derive", "std"}):
+            # models uses the prost version in the pinned Cargo.lock.
+            continue
         if name == "serde_json":
             # Cargo has separate host/target (feature-unified) artifacts for this
             # locked package. Use the exact declared variant for app-only JSON;

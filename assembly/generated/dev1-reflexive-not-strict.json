@@ -1,0 +1,17 @@
+{
+  "label": "dev1-reflexive-not-strict",
+  "steps": [
+    {
+      "install": "CProofSlice",
+      "path": "../../theories/CProofSlice.theory",
+      "observation": "p3r1meter/assembly/install",
+      "expect": "accepted"
+    },
+    {
+      "path": "../../tests/dev1/rho/reflexive-not-strict.rho",
+      "observation": "p3r1meter-dev1-proof-observed",
+      "expect": null,
+      "min_guard_records": 1
+    }
+  ]
+}

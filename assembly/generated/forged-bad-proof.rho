@@ -1,0 +1,31 @@
+// Native bounded BCD proof/product/owner admission.
+new inB,inC,inD,oldB,product,registry,needed,checkedInput,oneScope,
+    leafB : CProofSlice, leafC : CProofSlice, leafD : CProofSlice,
+    machine : CProofSlice, sB : CProofSlice, sC : CProofSlice, sD : CProofSlice,
+    allTerm : CProofSlice, oneTerm : CProofSlice, manifestTerm : CProofSlice in {
+  registry!(true,"","",-1,"","",-1) |
+  needed!("2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b") |
+  product!("ok","2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b","new","All","BCD",133,158) | allTerm!(CProofSlice:Rec`all(r(133),r(200))`) |
+  for (@status,@sc,@inv,@role,@slot,@g,@pr <- product &
+       @CProofSlice:Rec`all(r(133),r(200))` <- allTerm &
+       @active,@cs,@ci,@cg,@cr,@cl,@cp <- registry &
+       @required <- needed) {
+    if (active && status == "ok" && required == "2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b" &&
+        sc == "2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b" && inv == "new" && role == "All" && slot == "BCD" &&
+        g == 133 && pr == 201 && cs == sc && ci == inv &&
+        cg == g && cr == role && cl == slot && cp == pr) {
+      oneScope!(required) | oneTerm!(CProofSlice:Rec`one(r(132),keyOpen(BCD),r(201))`) | manifestTerm!(CProofSlice:Rec`manifest(r(84),0,BCD,i(0),r(206),r(202),1)`)
+    } else {
+      registry!(active,cs,ci,cg,cr,cl,cp) | needed!(required) |
+      @"p3r1meter/assembly/terminal"!("product-rejected")
+    }
+  } |
+  for (@CProofSlice:Rec`one(r(132),keyOpen(BCD),r(201))` <- oneTerm &
+       @CProofSlice:Rec`manifest(r(${h:Int}),${target:Int},BCD,i(${anchor:Int}),r(${tupleRef:Int}),r(${wref:Int}),${mdepth:Int})` <- manifestTerm &
+       @acceptedScope <- oneScope) {
+    if (acceptedScope == "2f37d521038a3519030282a5c264cc7a66d3dd86fa4df5053c38b45f43c2d04b" && h == 84 && target == 0 &&
+        anchor == 0 && tupleRef == 206 && wref == 202 && mdepth == 1) {
+      @"p3r1meter/assembly/observation"!([acceptedScope,h,target,"BCD",anchor,tupleRef,wref,mdepth])
+    }
+  }
+}

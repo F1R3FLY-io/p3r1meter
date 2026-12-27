@@ -5,6 +5,7 @@ use models::rhoapi::{
     g_unforgeable::UnfInstance, BindPattern, GDeployerId, GUnforgeable, ListParWithRandom, Par,
     TaggedContinuation,
 };
+use prost::Message;
 use rholang::rust::interpreter::{
     accounting::{
         costs::Cost,
@@ -14,7 +15,7 @@ use rholang::rust::interpreter::{
     external_services::ExternalServices,
     matcher::r#match::Matcher,
     rho_runtime::{create_replay_rho_runtime, create_rho_runtime, RhoRuntime, RhoRuntimeImpl},
-    rho_type::{RhoBoolean, RhoByteArray, RhoString, RhoTuple2},
+    rho_type::{RhoBoolean, RhoByteArray, RhoList, RhoNumber, RhoString, RhoTuple2},
     system_processes::DeployData,
     test_utils::resources::replay_charged,
 };
@@ -78,33 +79,53 @@ async fn prepare(runtime: &RhoRuntimeImpl, seed: u8, replay: bool) {
     }));
     runtime.cost.charge_storage_left_in_space();
 }
-async fn observe(runtime: &RhoRuntimeImpl, channel: &str, install: bool) -> Vec<Value> {
-    runtime
+fn ground(p: &Par) -> Value {
+    if let Some(xs) = RhoList::unapply(p) {
+        json!(xs.iter().map(ground).collect::<Vec<_>>())
+    } else if let Some(b) = RhoBoolean::unapply(p) {
+        json!(b)
+    } else if let Some(n) = RhoNumber::unapply(p) {
+        json!(n)
+    } else if let Some(s) = RhoString::unapply(p) {
+        json!(s)
+    } else {
+        panic!("unexpected observation type: {p:?}")
+    }
+}
+async fn observe(
+    runtime: &RhoRuntimeImpl,
+    channel: &str,
+    install: bool,
+    indexed: bool,
+) -> (Vec<Value>, Vec<usize>) {
+    let mut entries: Vec<(Value, usize)> = runtime
         .get_data(&RhoString::create_par(channel.to_owned()))
         .await
         .iter()
         .map(|datum| {
             assert_eq!(datum.a.pars.len(), 1, "one datum payload expected");
             let p = &datum.a.pars[0];
-            if install {
+            let v = if install {
                 let (ok, detail) = RhoTuple2::unapply(p).expect("installation response tuple");
-                return if RhoBoolean::unapply(&ok).expect("installation result boolean") {
+                if RhoBoolean::unapply(&ok).expect("installation result boolean") {
                     let hash = RhoByteArray::unapply(&detail).expect("accepted digest");
                     assert_eq!(hash.len(), 32);
                     json!({"accepted":hex(&hash)})
                 } else {
                     json!({"refused": RhoString::unapply(&detail).expect("refusal reason")})
-                };
-            }
-            if let Some(b) = RhoBoolean::unapply(p) {
-                json!(b)
-            } else if let Some(s) = RhoString::unapply(p) {
-                json!(s)
+                }
             } else {
-                panic!("unexpected observation type: {p:?}")
-            }
+                ground(p)
+            };
+            (v, p.encoded_len())
         })
-        .collect()
+        .collect();
+    // Only acquisition observations with explicit source index are sorted.
+    // This is not an order claim about the reducer.
+    if indexed {
+        entries.sort_by_key(|(v, _)| v[0].as_i64().expect("source index"));
+    }
+    entries.into_iter().unzip()
 }
 fn assert_expected(obs: &[Value], expected: &Value, install: bool) {
     if install && expected == "accepted" {
@@ -174,7 +195,25 @@ async fn run(dir: &Path, scenario: Value) {
     for (idx, step) in steps.iter().enumerate() {
         let seed = (idx + 1) as u8;
         let body = fs::read_to_string(dir.join(text(step, "path"))).expect("step source");
-        let obs = text(step, "observation");
+        let mut specs: Vec<(String, Value, bool, bool)> = vec![];
+        if let Some(extra) = step["observations"].as_array() {
+            for o in extra {
+                specs.push((
+                    text(o, "channel").to_string(),
+                    o["expect"].clone(),
+                    o["indexed"].as_bool().unwrap_or(false),
+                    true,
+                ));
+            }
+        } else {
+            specs.push((
+                text(step, "observation").to_string(),
+                step["expect"].clone(),
+                false,
+                false,
+            ));
+        }
+        let obs = &specs[0].0;
         // These values are encoded as JSON string literals, compatible with ordinary rho strings.
         let install = step.get("install").is_some();
         let source = if install {
@@ -188,21 +227,22 @@ async fn run(dir: &Path, scenario: Value) {
             body.clone()
         };
         assert!(
-            step.get("expect").is_some(),
+            step.get("expect").is_some() || step.get("observations").is_some(),
             "explicit expected observation required"
         );
-        assert!(
-            play.get_data(&RhoString::create_par(obs.into()))
-                .await
-                .is_empty(),
-            "observation must be fresh"
-        );
+        for (ch, _, _, _) in &specs {
+            assert!(
+                play.get_data(&RhoString::create_par(ch.clone()))
+                    .await
+                    .is_empty(),
+                "observation channel must be fresh: {ch}"
+            );
+        }
         prepare(&play, seed, false).await;
         let result = play
             .evaluate(&source, initial(), env(), rand(seed))
             .await
             .expect("play evaluates");
-        assert!(result.errors.is_empty(), "play errors: {:?}", result.errors);
         let log = play.take_event_log().await;
         let comms = log.iter().filter(|e| matches!(e, Event::Comm(_))).count();
         let guards: Vec<_> = log
@@ -215,8 +255,26 @@ async fn run(dir: &Path, scenario: Value) {
             .collect();
         let pw = play.cost.comm_ledger().take_work();
         let booked: u64 = pw.values().sum();
-        let shown = observe(&play, obs, install).await;
-        assert_expected(&shown, &step["expect"], install);
+        let mut shown = vec![];
+        for (ch, _, indexed, _) in &specs {
+            shown.push(observe(&play, ch, install, *indexed).await);
+        }
+        println!(
+            "{}",
+            json!({"step":idx+1,"evaluation_errors":format!("{:?}",result.errors),
+            "channels":specs.iter().map(|(ch,_,_,_)|ch).collect::<Vec<_>>(),
+            "observed_values_and_par_bytes":shown,"expected_specs":specs})
+        );
+        let root = play.create_checkpoint().await.root;
+        println!(
+            "{}",
+            json!({"step":idx+1,"path":step["path"],
+            "source_bytes":source.len(),"input_bytes":body.len(),"observed":shown,
+            "pre_root":hex(&prev.bytes()),"post_root":hex(&root.bytes()),"comm_count":comms,
+            "log_count":log.len(),"cost":result.cost.value,"ledger_booked":booked,
+            "guard_charges":format!("{guards:?}"),"actual_log":format!("{log:?}")})
+        );
+        assert!(result.errors.is_empty(), "play errors: {:?}", result.errors);
         if let Some(n) = step["min_comms"].as_u64() {
             assert!(comms as u64 >= n, "COMM count");
         }
@@ -230,11 +288,6 @@ async fn run(dir: &Path, scenario: Value) {
         if let Some(n) = step["min_guard_records"].as_u64() {
             assert!(guards.len() as u64 >= n, "guard charge count");
         }
-        let root = play.create_checkpoint().await.root;
-        println!(
-            "{}",
-            json!({"step":idx+1,"path":step["path"],"source_bytes":source.len(),"input_bytes":body.len(),"expected":step["expect"],"observed":shown,"pre_root":hex(&prev.bytes()),"post_root":hex(&root.bytes()),"comm_count":comms,"log_count":log.len(),"cost":result.cost.value,"ledger_booked":booked,"guard_charges":format!("{guards:?}"),"actual_log":format!("{log:?}")})
-        );
         prepare(&follower, seed, true).await;
         let replayed = replay_charged(&mut follower, log, &source, initial(), env(), rand(seed))
             .await
@@ -250,7 +303,10 @@ async fn run(dir: &Path, scenario: Value) {
         );
         let rw = follower.cost.comm_ledger().take_work();
         let rbooked: u64 = rw.values().sum();
-        let rshown = observe(&follower, obs, install).await;
+        let mut rshown = vec![];
+        for (ch, _, indexed, _) in &specs {
+            rshown.push(observe(&follower, ch, install, *indexed).await);
+        }
         let rroot = follower.create_checkpoint().await.root;
         assert_eq!(root, rroot, "same post-state root");
         assert_eq!(shown, rshown, "same observed output");
@@ -263,6 +319,13 @@ async fn run(dir: &Path, scenario: Value) {
             "{}",
             json!({"step":idx+1,"replay":"same root, observations, total phlo; recorded events consumed","root":hex(&rroot.bytes()),"observed":rshown,"cost":replayed.cost.value,"ledger_booked":rbooked})
         );
+        for ((values, _), (_, expected, _, plural)) in shown.iter().zip(&specs) {
+            if *plural {
+                assert_eq!(json!(values), *expected, "independent observation array");
+            } else {
+                assert_expected(values, expected, install);
+            }
+        }
         prev = root;
     }
     println!("{}", json!({"result":"PASS","scope":scenario["label"]}));

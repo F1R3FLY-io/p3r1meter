@@ -1,0 +1,43 @@
+{
+  "label": "forged-product",
+  "steps": [
+    {
+      "install": "CProofSlice",
+      "path": "../../theories/CProofSlice.theory",
+      "observation": "p3r1meter/assembly/install",
+      "expect": "accepted"
+    },
+    {
+      "path": "forged-product.rho",
+      "observations": [
+        {
+          "channel": "p3r1meter/assembly/observation",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/assembly/guard",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/assembly/product-completed",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/assembly/terminal",
+          "expect": [
+            "product-rejected"
+          ],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/assembly/retirement",
+          "expect": [],
+          "indexed": false
+        }
+      ]
+    }
+  ]
+}
