@@ -279,10 +279,15 @@ def main():
     p.add_argument("--wallet-funds",type=int,default=1000000000)
     p.add_argument("--guard-funds",type=int,default=1000000000)
     p.add_argument("--handoff-mode",choices=("direct","retry","wrong-context","delayed","named-starved"))
+    p.add_argument("--admission-mode",choices=("official","early-fit","forged-retry","invalid","exhausted","duplicate","missing-ready","wrong-context","typed-probe"))
     a=p.parse_args()
+    need(not (a.admission_mode and a.handoff_mode),"select one native service mode")
     for k in ("assembly","runtime","binary"):setattr(a,k,getattr(a,k).resolve())
     with a.evidence.open("x") as evidence:
-        if a.handoff_mode:
+        if a.admission_mode:
+            from admission import AdmissionAdapter
+            adapter=AdmissionAdapter(a,evidence)
+        elif a.handoff_mode:
             from handoff import HandoffAdapter
             adapter=HandoffAdapter(a,evidence)
         else:adapter=Adapter(a,evidence)
