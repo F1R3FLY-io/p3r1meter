@@ -15,6 +15,11 @@ async fn snapshot(rt: &RhoRuntimeImpl, specs: &[Value], meter: &MembraneMeter) -
         let name=text(spec,"name");
         let (ch, descriptor)=if let Some(cap)=spec["capability"].as_str() {
             let ds=rt.get_data(&RhoString::create_par(cap.to_owned())).await;
+            if ds.is_empty() && spec["optional"].as_bool().unwrap_or(false) {
+                rows.push(json!({"name":name,"channel_hash":Value::Null,"descriptor":Value::Null,
+                    "wallet_available":Value::Null,"data":[]}));
+                continue;
+            }
             assert_eq!(ds.len(),1,"unique private capability descriptor {cap}");
             assert_eq!(ds[0].a.pars.len(),1,"private channel descriptor arity");
             (ds[0].a.pars[0].clone(),json!({
@@ -34,6 +39,12 @@ async fn snapshot(rt: &RhoRuntimeImpl, specs: &[Value], meter: &MembraneMeter) -
             assert_eq!(ch.unforgeables.len(),1,"unique private wallet");
             json!(meter.available(&WalletOwner::from_unforgeable(name)))
         } else {Value::Null};
+        if spec["descriptor_only"].as_bool().unwrap_or(false) {
+            assert!(descriptor.is_object(),"descriptor-only query requires actual capability");
+            rows.push(json!({"name":name,"channel_hash":actual_hash,"descriptor":descriptor,
+                "wallet_available":wallet_available,"data":[]}));
+            continue;
+        }
         let mut data:Vec<Value>=rt.get_data(&ch).await.iter().map(|d| {
             assert_eq!(actual_hash,hex(&d.source.channel_hash.bytes()),"datum channel identity");
             json!({"producer_hash":hex(&d.source.hash.bytes()),
@@ -156,10 +167,13 @@ async fn serve() {
             && result.cost.value as i128+booked as i128==replayed.cost.value as i128+rbooked as i128;
         reply(&json!({"kind":if matched{"evaluated"}else{"failed"},"execution":count,
             "pre_root":hex(&prev.bytes()),"post_root":hex(&root.bytes()),"events":raw,"rows":shown,
-            "cost":result.cost.value,"ledger_booked":booked,
+            "cost":result.cost.value,"ledger_booked":booked,"lab_wallet_funds":wallet_funds,
+            "guard_funds":guard_funds,"deployer_available_before":available_before,
+            "deployer_available_after":meter.available(&owner),
             "replay":{"matches":matched,"root":hex(&rroot.bytes()),"errors":format!("{:?}",replayed.errors),
             "observations_equal":comparable(&shown)==comparable(&rshown),"events_consumed":replay_check.is_ok(),
-            "cost":replayed.cost.value,"ledger_booked":rbooked,"deployer_available_before":ravailable_before,"deployer_available_after":rmeter.available(&owner)}}));
+            "cost":replayed.cost.value,"ledger_booked":rbooked,"deployer_available_before":ravailable_before,"deployer_available_after":rmeter.available(&owner),
+            "named_wallet_availability":rshown.as_array().unwrap().iter().filter(|r| !r["wallet_available"].is_null()).map(|r|json!({"name":r["name"],"channel_hash":r["channel_hash"],"available":r["wallet_available"]})).collect::<Vec<_>>()}}));
         if !matched{return;}
         prev=root;
     }

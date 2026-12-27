@@ -18,6 +18,9 @@ import prepare as p
 def q(x):return json.dumps(x,separators=(',',':'))
 FIELDS=['profile','domain','tableId','context','targetId','prior','gen','stageId','scan','anchorId','provedB','provedC','provedD','snapshot']
 KINDS=('guard','product-completed','observation','discharged','retained','diagnostic','retirement','terminal')
+# Read-only descriptor attribution; never grant or inject into these names.
+ATTEMPT_CHANNELS=('inB','inC','inD','leafB','leafC','leafD','machine','sB','sC','sD',
+                  'checkedInput','registry','product','allTerm','permit','oneTerm','manifestTerm','finalPermit','seal','fakeSeal')
 
 def native_binding(body,plan,prefix,mode):
     """Append actual receiver within Dev3's private readyB lexical root."""
@@ -35,6 +38,10 @@ def native_binding(body,plan,prefix,mode):
         old='m matches (<||> <||> <||> <||> CProofSlice:NMachine`done(h0,B0,BCD,B1,C1,D1)`)'
         need(src.count(old)==1,"single native generated guard")
         src=src.replace(old,'{% '+old+' %}['+payer+']')
+        marker='manifestTerm : CProofSlice in {\n'
+        need(src.count(marker)==1,'exact attempt lexical scope')
+        descriptors=' |\n  '.join('@'+q(prefix+'cap/'+physical+'/'+n)+'!(*'+n+')' for n in ATTEMPT_CHANNELS)
+        src=src.replace(marker,marker+'  '+descriptors+' |\n',1)
         return src.replace(p.PREFIX,prefix+physical+'/')
     fields=','.join('@'+x for x in FIELDS)
     domain=plan['shared']['scope']['domain']
@@ -107,6 +114,9 @@ class HandoffAdapter(Adapter):
         keys=['snapshot-consumed','snapshot-rejected','retry-dispatched','retry-rejected','check-grant','retry-grant']
         keys += [physical+'/'+k for physical in ('first','retry') for k in ('attempt-start',)+KINDS]
         self.reads += [{"name":"proof/"+k,"public":self.proof_prefix+k} for k in keys]
+        self.reads += [{"name":"proof/"+physical+"/cap/"+n,"capability":self.proof_prefix+"cap/"+physical+"/"+n,
+                       "optional":True,"descriptor_only":True}
+                       for physical in ('first','retry') for n in ATTEMPT_CHANNELS]
         self.keys=keys
         return body
     def proof_data(self,rows,key):return data(rows,'proof/'+key)
@@ -202,12 +212,48 @@ class HandoffAdapter(Adapter):
             need(len(grantrow['data'])==1,'duplicate grant did not remain pending')
             need(not self.proof_data(rows,'needed') and not self.proof_data(rows,'retrySignal'),'duplicate restored completed work')
             verdict='DUPLICATE_GRANT_INERT'
+        if verdict in ('CHECKED_NATIVE_DISCHARGE','CHECKED_FRESH_RETRY_DISCHARGE','REJECTED_WRONG_SEAL_RETAINED','NAMED_GUARD_STARVED_PENDING_NOT_REFUSAL'):
+            physical='retry' if op=='lab.retry' else 'first'
+            correlation['typed_attempt']=self.attribution(res,rows,physical,verdict,guards)
         self.prev=rows;self.lab_steps+=1
         summary=dict(verdict=verdict,execution=res['execution'],pre_root=res['pre_root'],root=res['post_root'],guard_charges=guards,
                      native_cost=res['cost']+res['ledger_booked'],new_actual_observations=current,correlation=correlation,
                      binding=self.binding,payer0=get_row(rows,'proof/payer0'),payer1=get_row(rows,'proof/payer1'),
                      replay=res['replay'])
         return {"events":[],"lab_result":summary}
+    def attribution(self,res,rows,physical,verdict,guards):
+        caps={n:get_row(rows,'proof/'+physical+'/cap/'+n) for n in ATTEMPT_CHANNELS}
+        hashes={n:x['channel_hash'] for n,x in caps.items()}
+        need(all(hashes.values()) and len(set(hashes.values()))==len(hashes),'actual attempt private names not distinct')
+        desc_sources={}
+        for n,row in caps.items():
+            d=row['descriptor']; h=d['producer_hash']
+            found=one([e for e in res['events'] if e['kind']=='produce' and e['producer_hash']==h],
+                      'actual current diagnostic descriptor Produce '+n)
+            desc_sources[n]=found
+        hashes['needed']=get_row(rows,'proof/needed')['channel_hash']
+        def comm(*names):
+            actual=one([e for e in res['events'] if e['kind']=='comm' and
+                       sorted(e['channel_hashes'])==sorted(hashes[n] for n in names)],'exact private channel join '+str(names))
+            need(len(actual['produces'])==len(names),'actual consuming join arity differs')
+            return actual
+        links={'factor_metadata_join':comm('inB','inC','inD'),'typed_leaf_join':comm('leafB','leafC','leafD')}
+        if verdict=='NAMED_GUARD_STARVED_PENDING_NOT_REFUSAL':
+            need(not any(e['kind']=='comm' and hashes['machine'] in e['channel_hashes'] for e in res['events']),
+                 'starved guard cannot consume actual machine')
+        else:
+            guard=one(guards,'actual guard annotation')
+            g=comm('machine');need(g['consume_hash']==guard['receive'],'actual paid guard / machine receive identity')
+            links.update(guard_machine=g,typed_slots_register=comm('sB','sC','sD','checkedInput','registry'),
+                         product_seal_check=comm('product','registry'))
+            if verdict=='REJECTED_WRONG_SEAL_RETAINED':
+                links['rejection_retains_job']=comm('needed')
+                need(not any(e['kind']=='comm' and (hashes['allTerm'] in e['channel_hashes'] or hashes['oneTerm'] in e['channel_hashes']) for e in res['events']),
+                     'rejected product consumed strict term')
+            else:
+                links.update(typed_all_to_one=comm('allTerm','permit'),
+                             consuming_strict_terminal=comm('oneTerm','manifestTerm','finalPermit','registry','needed'))
+        return {'private_channel_hashes':hashes,'actual_descriptor_produces':desc_sources,'actual_comms':links}
     def success(self,rows,physical,scope,inv):
         b=self.binding
         self.exactly(rows,physical+'/observation',[scope,84,0,'BCD',0,206,202,1])
