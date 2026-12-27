@@ -44,6 +44,21 @@ class CheckedResult:
     proof: APByProofRef | None
 
 @dataclass(frozen=True, slots=True)
+class ProductBinding:
+    scope: ContextRef
+    role: str
+    slot: str
+    goal: ExpectedGoal
+    proof: tuple
+
+@dataclass(frozen=True, slots=True)
+class ProductResult:
+    binding: ProductBinding
+    status: str
+    proof: tuple | None
+    factors: tuple
+
+@dataclass(frozen=True, slots=True)
 class Manifest:
     ctx: ContextRef
     target: int
@@ -66,6 +81,8 @@ def validate_goal(c, expected):
     need(type(expected) is ExpectedGoal,'expected goal type')
     bind_context(c,expected.ctx)
     need(type(expected.point) is str and type(expected.open) is str and type(expected.sign) is str and type(expected.threshold) is str,'goal index types')
+    c.get(expected.formula)
+    need(expected.point in ("A","B","C","D") and expected.open in ("BCD","ACD","ABD","ABC","ABCD") and expected.sign in ("pos","neg") and expected.threshold in ("b","t"),"goal domain")
     # No trusting a result's own goal label: proof() compares to the independently supplied tuple.
 
 def leaf_result(c, expected, role, slot, ref):
@@ -81,7 +98,12 @@ def combine_all(c, expected, children, results, all_ref):
     """
     validate_goal(c,expected)
     need(type(children) is tuple and type(results) is tuple,'result tuple types')
-    need(len(children)==len(expected.open) and tuple(g.point for g in children)==tuple(expected.open),'exact expected child keys')
+    rule,premises=c.premises(expected.goal())
+    need(rule=='all' and c.get(expected.formula,'boxF') and expected.sign=='pos','expected positive Box product')
+    need(len(children)==len(expected.open) and all(type(g) is ExpectedGoal for g in children),'exact expected child types')
+    for g,(key,goal) in zip(children,premises):
+        validate_goal(c,g)
+        need(g.ctx==expected.ctx and key==member(g.point) and typed_equal(g.goal(),goal),'exact independent child goal/key')
     need(len(results)<=len(children),'duplicate result')
     need(all(type(x) is CheckedResult and type(x.slot) is str for x in results),'result shape')
     actual_slots=tuple(x.slot for x in results)
@@ -105,12 +127,66 @@ def combine_all(c, expected, children, results, all_ref):
     need(slots==[(member(g.point),x.proof.record) for g,x in zip(children,results)],'All actual leaf references')
     return ('Ok',all_ref)
 
-def combine_one(c, expected, selected_tag, product_ref, one_ref):
-    validate_goal(c,expected)
-    n,g,key,child=c.get(one_ref,'one')
-    need(key==opened(selected_tag) and child==product_ref,'One actual keyed child')
-    c.proof(one_ref,expected.goal())
-    return one_ref
+class ProductPort:
+    """Local ordinary-API check / one-shot receipt model, NOT a native registry.
+
+    One instance is provisioned by the caller for one independently specified
+    invocation. The registered object identity models a private capability;
+    rechecking its value also excludes trusting an Ok label. Thread safety,
+    owner/registry races, transport, and native linearity remain Dev2/4 work.
+    """
+    def __init__(self,c,binding,children):
+        need(type(binding) is ProductBinding,'expected product binding')
+        bind_context(c,binding.scope);validate_goal(c,binding.goal)
+        need(binding.scope==binding.goal.ctx and type(binding.role) is str
+             and binding.role=='All' and type(binding.slot) is str
+             and binding.slot==binding.goal.open,'expected product scope/role/slot')
+        c.get(binding.proof,'all')
+        # independently validate every caller-supplied child, even if absent
+        combine_all(c,binding.goal,children,(),binding.proof)
+        self._checker=c; self._binding=binding; self._children=children
+        self._active=True; self._registered=None
+
+    def complete(self,factors):
+        need(self._active and self._registered is None,'inactive/already completed product')
+        b=self._binding
+        status,proof=combine_all(self._checker,b.goal,self._children,factors,b.proof)
+        r=ProductResult(b,status,proof,factors)
+        if status!='Pending':self._registered=r
+        return r
+
+    def retire(self):
+        self._active=False
+
+    def one(self,expected,active_scope,selected_tag,result,one_ref):
+        """Return scoped status and checked One ref, or reject inert input."""
+        c=self._checker; b=self._binding
+        validate_goal(c,expected);bind_context(c,active_scope)
+        need(self._active and expected.ctx==active_scope==b.scope,
+             'inactive/stale expected product scope')
+        need(type(selected_tag) is str and selected_tag==b.slot,'independent One slot')
+        rule,alternatives=c.premises(expected.goal())
+        need(rule=='one' and opened(selected_tag) in dict(alternatives)
+             and typed_equal(dict(alternatives)[opened(selected_tag)],b.goal.goal()),
+             'independent One product goal')
+        if result is None:
+            need(self._registered is None,'explicit completed result required')
+            return ('Pending',None)
+        need(type(result) is ProductResult and result is self._registered,
+             'unregistered/stale/forged completed product')
+        need(result.binding==b and result.binding.scope==active_scope,
+             'product binding mismatch')
+        status,proof=combine_all(c,b.goal,self._children,result.factors,b.proof)
+        need(status==result.status and proof==result.proof,'product data recheck')
+        if status!='Ok':
+            self._active=False
+            return (status,None)
+        n,g,key,child=c.get(one_ref,'one')
+        need(key==opened(selected_tag) and typed_equal(child,b.proof)
+             and typed_equal(proof,b.proof),'One actual keyed child')
+        c.proof(one_ref,expected.goal())
+        self._active=False
+        return ('Ok',one_ref)
 
 def strict_manifest(c, expected, target, selected_tag, anchor, tuple_refs, proof, manifest_ref):
     validate_goal(c,expected)
@@ -141,8 +217,10 @@ def positive(c,ids):
     goals=tuple(ExpectedGoal(ctx,a,'BCD','pos','t',f[0]) for a in 'BCD')
     leaf_refs=tuple(R(n) for n in (158,177,196))
     results=tuple(leaf_result(c,g,'APBy',g.point,r) for g,r in zip(goals,leaf_refs))
-    terminal,prod=combine_all(c,allgoal,goals,results,R(201));need(terminal=='Ok','expected All success')
-    proof=combine_one(c,outer,'BCD',prod,R(202))
+    port=ProductPort(c,ProductBinding(ctx,'All','BCD',allgoal,R(201)),goals)
+    prod=port.complete(results);need(prod.status=='Ok','expected All success')
+    terminal,proof=port.one(outer,ctx,'BCD',prod,R(202))
+    need(terminal=='Ok','expected One success')
     manifest=strict_manifest(c,outer,0,'BCD',BodyRef(ctx,0),tuple(BodyRef(ctx,n) for n in (10,11,12)),proof,R(207))
     return manifest,results,outer,allgoal,goals
 

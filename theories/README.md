@@ -23,10 +23,19 @@ Underlying node consensus is a substrate, not C agreement evidence.
   is the six-body view, child 269 rebuilt at new context 114.
 - adapters/dev1/bridge.py provides ContextRef, BodyRef, APByProofRef,
   ExpectedGoal, CheckedResult(scope,role,slot,goal,status,proof),
-  combine_all, combine_one, Manifest. Caller supplies independent expected
+  combine_all, ProductBinding, ProductResult, ProductPort, Manifest. Caller supplies independent expected
   bindings; no trust in result's own declared label. Real Refused/Retired
   are scoped non-Ok outcomes, missing is Pending, none implies negative W.
   Named author/slot and open keys; binary 1/2; open order BCD,ACD,ABD,ABC,ABCD.
+- IR-R02-07 boundary: ProductPort is an ordinary single-threaded local reference
+  model, not a native capability registry. Caller provisions a port for an
+  independently bound All proof, expected scope/role/slot/product goal and
+  exact child goals. complete checks actual factors; one consumes only that
+  port's registered completed object, rechecks its data and actual child and
+  independently expected outer goal, then retires the port. Missing remains
+  Pending, non-Ok terminals carry no One, stale/forged/duplicate are rejected.
+  Object identity models private receipt provenance, not wire authentication.
+  Native admission, invocation registry and owner race are Dev2/4 obligations.
 - General data/leaf checking and signed folds remain external in
   reference.py. Symbolic Auth is an independently modeled trusted event
   input, not freely inhabitable truth, crypto or production authority.
@@ -81,7 +90,12 @@ From application checkout, Python 3.12 and Rust 1.97.0; explicit commands:
     python -O adapters/dev1/reference.py
     python adapters/dev1/bridge.py
     python -O adapters/dev1/bridge.py
+    python tests/dev1/test_product_port.py
+    python -O tests/dev1/test_product_port.py
     python tests/dev1/make_programs.py
+    python tests/dev1/make_join_probe.py
+    # Optional exact Dev2 R01 compatibility check (no raw identity alias)
+    python tests/dev1/check_r01_intake.py /path/to/dev1-fixture-original.json
     # On x86_64, match pinned node .cargo/config.toml (requires AES/SSE2).
     RUSTFLAGS="-C target-feature=+aes,+sse2" RUST_MIN_STACK=8388608 \
       CARGO_PROFILE_DEV_DEBUG=0 cargo +1.97.0 run --locked -j 2 \
@@ -107,3 +121,8 @@ zero-budget Undecided; 1113 literal records). The optional independent
 R02 checker cross-check needs the exact Manager R02 packet extracted into
 a separate directory, passed as the first argument to r02_crosscheck.py.
 It compares translated typed witnesses, not native identity digests.
+
+See ASSEMBLY-INTAKE.md for the exact R01-to-R02 keyed-literal migration and
+required CFL splice. The three rho-join cases are proposed typed NLeaf joins
+and native OSLF guard, NOT RUN; expected.txt is expected output only. They
+cannot close the full scoped CFL proof/result and native replay gate.
