@@ -83,8 +83,12 @@ def combine_all(c, expected, children, results, all_ref):
     need(type(children) is tuple and type(results) is tuple,'result tuple types')
     need(len(children)==len(expected.open) and tuple(g.point for g in children)==tuple(expected.open),'exact expected child keys')
     need(len(results)<=len(children),'duplicate result')
-    if len(results)!=len(children):return ('Pending',None)
-    for g,x in zip(children,results):
+    need(all(type(x) is CheckedResult and type(x.slot) is str for x in results),'result shape')
+    actual_slots=tuple(x.slot for x in results)
+    need(actual_slots==tuple(g.point for g in children if g.point in actual_slots),'duplicate/wrong/misordered result slots')
+    expected_by_slot={g.point:g for g in children}
+    for x in results:
+        g=expected_by_slot[x.slot]
         validate_goal(c,g);need(type(x) is CheckedResult and type(x.slot) is str and type(x.role) is str and x.slot==g.point and x.role=='APBy','wrong scope/role/goal/slot')
         bind_context(c,x.scope);validate_goal(c,x.goal);need(x.scope==g.ctx and x.goal==g and typed_equal(x.goal.goal(),g.goal()),'wrong scope/role/goal/slot')
         need(type(x.status) is str and x.status in ('Ok','Refused','Retired'),'terminal status')
@@ -92,6 +96,7 @@ def combine_all(c, expected, children, results, all_ref):
             need(type(x.proof) is APByProofRef and x.proof.ctx==g.ctx,'checked result proof binding')
             c.proof(x.proof.record,g.goal())
         else:need(x.proof is None,'non-Ok with proof')
+    if len(results)!=len(children):return ('Pending',None)
     for x in results:
         if x.status!='Ok':return (x.status,None)
     n,g,refs=c.get(all_ref,'all')
@@ -130,7 +135,7 @@ def positive(c,ids):
     f=(R(129),R(130),R(131))
     need(c.get(f[0])==('apAtom',I(0)) and c.get(f[1])==('boxF',f[0]) and c.get(f[2])==('exF',f[1]),'expected formula identity')
     B,C=c.graph(ctx.context)
-    need(B=={0:('B',0,[]),1:('C',0,[]),2:('D',0,[]),10:('B',1,[0,1,2]),11:('C',1,[0,1,2]),12:('D',1,[0,1,2])},'fixed native view')
+    need(B=={0:('B',0,()),1:('C',0,()),2:('D',0,()),10:('B',1,(0,1,2)),11:('C',1,(0,1,2)),12:('D',1,(0,1,2))},'fixed native view')
     outer=ExpectedGoal(ctx,'B','ABCD','pos','t',f[2])
     allgoal=ExpectedGoal(ctx,'B','BCD','pos','t',f[1])
     goals=tuple(ExpectedGoal(ctx,a,'BCD','pos','t',f[0]) for a in 'BCD')

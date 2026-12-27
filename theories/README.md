@@ -82,7 +82,10 @@ From application checkout, Python 3.12 and Rust 1.97.0; explicit commands:
     python adapters/dev1/bridge.py
     python -O adapters/dev1/bridge.py
     python tests/dev1/make_programs.py
-    cargo +1.97.0 run --locked --manifest-path tests/dev1/mettail-probe/Cargo.toml
+    # On x86_64, match pinned node .cargo/config.toml (requires AES/SSE2).
+    RUSTFLAGS="-C target-feature=+aes,+sse2" RUST_MIN_STACK=8388608 \
+      CARGO_PROFILE_DEV_DEBUG=0 cargo +1.97.0 run --locked -j 2 \
+      --manifest-path tests/dev1/mettail-probe/Cargo.toml
 
 The reference commands regenerate deterministic fixtures and DDL source.
 The separate Rust probe is pinned actual MettaIL DDL elaborator/LALR
@@ -98,3 +101,9 @@ CLI precompile for typed terms.
 
 The independently checked positive record table and native request,
 adverse controls and expected outcomes are the common data source.
+
+Native standalone result: tests/dev1/mettail-native-run.txt (12/12, with
+zero-budget Undecided; 1113 literal records). The optional independent
+R02 checker cross-check needs the exact Manager R02 packet extracted into
+a separate directory, passed as the first argument to r02_crosscheck.py.
+It compares translated typed witnesses, not native identity digests.

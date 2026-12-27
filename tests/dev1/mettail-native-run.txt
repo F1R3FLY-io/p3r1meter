@@ -1,0 +1,23 @@
+Actual pinned MettaIL Rust execution; local standalone probe; x86_64 AES/SSE2; Rust 1.97.0; 2 jobs; dev debug=0. No node install or replay.
+DDL elaborated; module types=16 terms=78 rewrites=4
+LALR counts Counts { productions: 78, right_symbols: 366, rules: 96, states: 418, kernel_items: 418, goto_computations: 791, propagation_steps: 802, set_unions: 1774, resolved_by_declaration: 0 }
+theory commitment=5c59e26aaf0e307512fc8c5f950827163e3a9ab6a5a18e82903b491c4dc44702 image digest=52ef150ab862edb9506f31ce1bb32361ff797358df0c45a570ca41d817aa3a0c rules=4 schemata=64 report=Report { equations_interpreted: false, equation_count: 0, adequacy_claimed: false, hypotheses: [Hypothesis { name: "declared-cut", status: NotChecked, note: "the theory language has no declaration of a cut" }, Hypothesis { name: "equations-finitary", status: Established, note: "the theory has no equations" }, Hypothesis { name: "observation-first-order", status: Established, note: "a binding constructor is refused in observes" }], congruence_rules: [], unrecognised_conditional_rules: [], rules_with_intrinsics: [], twin_rules: [] }
+literal records parsed by pinned LALR driver=1113 (not node WPDA readings or proof validity)
+BCD-positive bytes=196 expected=Holds observed=Holds synthetic_units=184
+zero budget observed=Undecided(Budget) synthetic_units=0
+wrong-outer-index bytes=196 expected=DoesNotHold observed=DoesNotHold synthetic_units=7
+wrong-context bytes=200 expected=DoesNotHold observed=DoesNotHold synthetic_units=6
+wrong-coalition bytes=196 expected=DoesNotHold observed=DoesNotHold synthetic_units=12
+wrong-sign bytes=196 expected=DoesNotHold observed=DoesNotHold synthetic_units=9
+wrong-bound bytes=196 expected=DoesNotHold observed=DoesNotHold synthetic_units=14
+reflexive-not-strict bytes=183 expected=DoesNotHold observed=DoesNotHold synthetic_units=75
+duplicate-B-factor bytes=206 expected=DoesNotHold observed=DoesNotHold synthetic_units=135
+wrong-leaf-path bytes=196 expected=DoesNotHold observed=DoesNotHold synthetic_units=137
+incomplete-comparison bytes=186 expected=DoesNotHold observed=DoesNotHold synthetic_units=80
+forged-terminal bytes=24 expected=DoesNotHold observed=DoesNotHold synthetic_units=4
+skipped-start bytes=164 expected=DoesNotHold observed=DoesNotHold synthetic_units=121
+PASS 12 native MettaIL literal/OSLF verdicts; no node admission/replay claim
+
+real	3m10.838s
+user	5m3.601s
+sys	0m32.861s

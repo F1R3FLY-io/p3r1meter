@@ -1,5 +1,6 @@
 """R02 external finite reference adapter. Not native DDL or a trust root."""
 import hashlib, json, re, itertools, pathlib, copy
+from types import MappingProxyType
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 THEORIES=ROOT/'theories'
 FIXTURES=ROOT/'tests'/'dev1'
@@ -136,12 +137,13 @@ class Checker:
     def __init__(self,doc):
         need(type(doc) is dict and set(doc)=={'external_fixture','records'},'table envelope')
         need(type(doc['external_fixture']) is dict and type(doc['records']) is dict,'table envelope types')
-        self.ext=copy.deepcopy(doc['external_fixture']); self.raw=dict(doc['records'])
-        need(set(self.ext)=={'scope','auth','rows'} and all(type(self.ext[k]) is dict for k in self.ext),'external envelope')
+        self._ext=copy.deepcopy(doc['external_fixture']); self.raw=dict(doc['records'])
+        need(set(self._ext)=={'scope','auth','rows'} and all(type(self._ext[k]) is dict for k in self._ext),'external envelope')
         need(all(type(k) is str and re.fullmatch(r'0|[1-9][0-9]*',k) and type(v) is str for k,v in self.raw.items()),'canonical record keys/values')
-        self.digest=hashlib.sha256(json.dumps({'external_fixture':self.ext,'records':self.raw},sort_keys=True,separators=(',',':')).encode()).hexdigest()
-        need(typed_equal(self.ext['scope'],SCOPE),'scope')
-        self.t={int(k):parse(v) for k,v in self.raw.items()}
+        self.digest=hashlib.sha256(json.dumps({'external_fixture':self._ext,'records':self.raw},sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        need(typed_equal(self._ext['scope'],SCOPE),'scope')
+        self.t=MappingProxyType({int(k):parse(v) for k,v in self.raw.items()})
+        self.raw=MappingProxyType(self.raw)
         need(len(self.t)==len(self.raw) and len(self.t)<=10000,'record table cap/unique')
         # Every handle resolves in the same immutable table, and every reference DAG is finite.
         seen=set(); active=set()
@@ -156,10 +158,12 @@ class Checker:
         self.graphs={}
         # O is not a row coordinate. Enforce complete independently supplied families at admission.
         families=set()
-        for key,v in self.ext['rows'].items():
+        for key,v in self._ext['rows'].items():
             need(type(key) is str and re.fullmatch(r'(0|[1-9][0-9]*):[ABCD]:(0|[1-9][0-9]*)',key) is not None,'COM-02 row key')
             h,p,n=key.split(':');need(int(h) in self.t and tag(self.t[int(h)])=='ctx' and type(v) is str and v in VS,'row type/context');families.add((h,n))
-        for h,n in families:need(all(f'{h}:{p}:{n}' in self.ext['rows'] for p in AUTH),'incomplete pointwise family')
+        for h,n in families:need(all(f'{h}:{p}:{n}' in self._ext['rows'] for p in AUTH),'incomplete pointwise family')
+    @property
+    def ext(self):return copy.deepcopy(self._ext)
     def get(self,r,*tags):
         need(type(r) is tuple and len(r)==2 and r[0]=='r' and type(r[1]) is int and r[1] in self.t,'exact canonical reference')
         t=self.t[val(r)];need(not tags or tag(t) in tags,'record kind '+str(tags));return t
@@ -180,8 +184,8 @@ class Checker:
             need(n not in B,'duplicate body')
             parents=self.seq(ps,'item')
             canonical={'domain':'C-fixture','role':'body','id':n,'author':tag(a),'depth':d,'parents':parents,'payload':payload}
-            need(n in receipts and receipts[n]==n and typed_equal(self.ext['auth'].get(str(n)),canonical),'independent auth fixture')
-            B[n]=(tag(a),d,parents)
+            need(n in receipts and receipts[n]==n and typed_equal(self._ext['auth'].get(str(n)),canonical),'independent auth fixture')
+            B[n]=(tag(a),d,tuple(parents))
         need(set(receipts)==set(B),'exact auth domain')
         C={}
         for n,(a,d,ps) in sorted(B.items(),key=lambda x:x[1][1]):
@@ -190,6 +194,7 @@ class Checker:
             C[n]={n}.union(*(C[p] for p in ps))
             own=[p for p in C[n] if B[p][0]==a]
             need(all(x==n or y==n or x in C[y] or y in C[x] for x,y in itertools.combinations(own,2)),'own consistency')
+        B=MappingProxyType(B);C=MappingProxyType({n:frozenset(xs) for n,xs in C.items()})
         self.graphs[h]=(B,C);return B,C
     def closure(self,r,h,a):
         _,j,x,ids=self.get(r,'cl');_,C=self.graph(h)
@@ -231,10 +236,10 @@ class Checker:
     def sat(self,v,s,k):return v>=VS[k] if s=='pos' else v<VS[k]
     def row(self,h,p,o,n):
         key=f'{val(h)}:{p}:{n}'
-        need(key in self.ext['rows'],'unadmitted row')
+        need(key in self._ext['rows'],'unadmitted row')
         # Full family for this h and atom; no extrapolation across indices.
-        need(all(f'{val(h)}:{a}:{n}' in self.ext['rows'] for a in AUTH),'incomplete valuation family')
-        v=self.ext['rows'][key];need(v in VS,'row value');return VS[v]
+        need(all(f'{val(h)}:{a}:{n}' in self._ext['rows'] for a in AUTH),'incomplete valuation family')
+        v=self._ext['rows'][key];need(v in VS,'row value');return VS[v]
     def evaluate(self,g):
         h,p,o,s,k,f=g
         def ev(h,p,o,f):
