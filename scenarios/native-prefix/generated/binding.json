@@ -1,0 +1,87 @@
+{
+  "source_assembly": "f8a9d244d602b8560cba280953a27f692ca1cf8e",
+  "generation_root": "f8a9d244d602b8560cba280953a27f692ca1cf8e",
+  "fixture_sha256": "cdd98709819f68ccb852faaac81754fbf3ebf30b6ffe10b05c65fb8fe7106917",
+  "shared_sha256": "ea11c0cd25192c27611da619d363bddff0f75bb6a498ac2b49c17c6229ee4f89",
+  "table_digest": "6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c",
+  "identity_note": "native fixed body IDs and distinct record refs; R01 hashes are symbolic source aliases, not crypto/native IDs",
+  "body_map": {
+    "B0": {
+      "body": 0,
+      "author": "B",
+      "depth": 0,
+      "parents": [],
+      "record": 1,
+      "raw": "body(i(0),B,0,r(0),0)",
+      "historical_symbolic_body_sha256": "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b"
+    },
+    "C0": {
+      "body": 1,
+      "author": "C",
+      "depth": 0,
+      "parents": [],
+      "record": 4,
+      "raw": "body(i(1),C,0,r(3),1)",
+      "historical_symbolic_body_sha256": "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496"
+    },
+    "D0": {
+      "body": 2,
+      "author": "D",
+      "depth": 0,
+      "parents": [],
+      "record": 7,
+      "raw": "body(i(2),D,0,r(6),2)",
+      "historical_symbolic_body_sha256": "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"
+    },
+    "B1": {
+      "body": 10,
+      "author": "B",
+      "depth": 1,
+      "parents": [
+        0,
+        1,
+        2
+      ],
+      "record": 13,
+      "raw": "body(i(10),B,1,r(12),10)",
+      "historical_symbolic_body_sha256": "60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3"
+    },
+    "C1": {
+      "body": 11,
+      "author": "C",
+      "depth": 1,
+      "parents": [
+        0,
+        1,
+        2
+      ],
+      "record": 19,
+      "raw": "body(i(11),C,1,r(18),11)",
+      "historical_symbolic_body_sha256": "e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41"
+    },
+    "D1": {
+      "body": 12,
+      "author": "D",
+      "depth": 1,
+      "parents": [
+        0,
+        1,
+        2
+      ],
+      "record": 25,
+      "raw": "body(i(12),D,1,r(24),12)",
+      "historical_symbolic_body_sha256": "c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6"
+    }
+  },
+  "context": 84,
+  "expected_goal": 132,
+  "support_tuple_ref": 206,
+  "leaves": [
+    158,
+    177,
+    196
+  ],
+  "All": 201,
+  "One": 202,
+  "Manifest": 207
+}
