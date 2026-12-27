@@ -1,0 +1,160 @@
+{
+  "label": "dev3-g-early-wake-refused",
+  "steps": [
+    {
+      "install": "CProofSlice",
+      "path": "../../../theories/CProofSlice.theory",
+      "observation": "p3r1meter/assembly/install",
+      "expect": "accepted"
+    },
+    {
+      "path": "g-early-wake-refused.rho",
+      "observations": [
+        {
+          "channel": "p3r1meter/dev3/g-prefix/work",
+          "expect": [
+            [
+              0,
+              "B",
+              "graph.init",
+              -1
+            ]
+          ],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/g-prefix/create",
+          "expect": [
+            [
+              0,
+              "B",
+              [
+                0,
+                "B",
+                0,
+                [],
+                1
+              ]
+            ]
+          ],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/g-prefix/send",
+          "expect": [
+            [
+              0,
+              "B",
+              "A",
+              [
+                0,
+                "B",
+                0,
+                [],
+                1
+              ],
+              [
+                [
+                  0,
+                  "B",
+                  0,
+                  [],
+                  1
+                ]
+              ]
+            ],
+            [
+              2,
+              "B",
+              "C",
+              [
+                0,
+                "B",
+                0,
+                [],
+                1
+              ],
+              [
+                [
+                  0,
+                  "B",
+                  0,
+                  [],
+                  1
+                ]
+              ]
+            ],
+            [
+              3,
+              "B",
+              "D",
+              [
+                0,
+                "B",
+                0,
+                [],
+                1
+              ],
+              [
+                [
+                  0,
+                  "B",
+                  0,
+                  [],
+                  1
+                ]
+              ]
+            ]
+          ],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/g-prefix/arrive",
+          "expect": [],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/g-prefix/accept",
+          "expect": [],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/g-prefix/scan",
+          "expect": [],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/g-prefix/snapshot",
+          "expect": [],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/g-prefix/refused",
+          "expect": [
+            [
+              1,
+              "B",
+              "graph.wake"
+            ]
+          ],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/g-prefix/stop",
+          "expect": [
+            [
+              1,
+              "refused"
+            ]
+          ],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/g-prefix/end",
+          "expect": [],
+          "indexed": true
+        }
+      ]
+    }
+  ]
+}

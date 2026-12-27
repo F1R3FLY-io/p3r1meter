@@ -114,6 +114,9 @@ Binding details:
 
 Further raw evidence needed for full simulation (e.g. auth, exact body
 validity, row independence, proof checking, resource charge, replay log)
-is not inferable from these fields. No actual native adapter is in this
-branch; instrumented source/extractor for actual channels, actual native
-identity, and actual check references are the first integration dependency.
+is not inferable from these fields. R03 adds an uncompiled/unexecuted native session and bounded external-grant
+actor adapter candidate in `native-adapter/`; see its README for exact
+extraction rules, limits, first unsupported call, and Dev4 linking/run recipe.
+The handshakes and native claims are eligible only after real execution and
+independent review. Actual check references beyond the G prefix remain the
+first application integration dependency.
