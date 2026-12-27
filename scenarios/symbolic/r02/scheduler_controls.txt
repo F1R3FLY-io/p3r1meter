@@ -1,0 +1,17 @@
+PASS initial Wake = enabled guard without mailbox event
+PASS guard arms actual Wake job
+PASS actual Wake completion with fit/inputs
+PASS initial Scan = enabled guard without mailbox event
+PASS guard arms actual Scan job
+PASS actual Scan completion with fit/inputs
+PASS initial Issue = enabled guard without mailbox event
+PASS guard arms actual Issue job
+PASS actual Issue completion with fit/inputs
+PASS transient refusal/cancel retains logical scan 1
+PASS transient refusal/cancel retains logical scan 2
+PASS transient refusal/cancel retains logical scan 3
+PASS transient refusal/cancel retains logical scan 4
+PASS fifth actual fitting attempt completed
+PASS unchecked advance cannot abandon required job
+PASS actual checked advance permits retirement; no stale start
+16 bounded transition checks passed; no scheduler fairness or network liveness established by finite tests.

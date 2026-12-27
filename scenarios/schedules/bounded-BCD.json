@@ -1,0 +1,601 @@
+{
+  "schema": "p3r1meter/scenario-input/v1",
+  "name": "bounded-BCD",
+  "identities": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "silent_fixture_identities": [
+    "A"
+  ],
+  "fresh_disposable_run": true,
+  "boundary_policy": "explicit_delivery_and_local_service",
+  "steps": [
+    {
+      "id": "s000",
+      "kind": "serve_local",
+      "actor": "B",
+      "service": "graph.init"
+    },
+    {
+      "id": "s001",
+      "kind": "serve_local",
+      "actor": "C",
+      "service": "graph.init"
+    },
+    {
+      "id": "s002",
+      "kind": "serve_local",
+      "actor": "D",
+      "service": "graph.init"
+    },
+    {
+      "id": "s003",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "B",
+      "dest": "C",
+      "selector": {
+        "depth": 0
+      }
+    },
+    {
+      "id": "s004",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "B",
+      "dest": "D",
+      "selector": {
+        "depth": 0
+      }
+    },
+    {
+      "id": "s005",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "C",
+      "dest": "B",
+      "selector": {
+        "depth": 0
+      }
+    },
+    {
+      "id": "s006",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "C",
+      "dest": "D",
+      "selector": {
+        "depth": 0
+      }
+    },
+    {
+      "id": "s007",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "D",
+      "dest": "B",
+      "selector": {
+        "depth": 0
+      }
+    },
+    {
+      "id": "s008",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "D",
+      "dest": "C",
+      "selector": {
+        "depth": 0
+      }
+    },
+    {
+      "id": "s009",
+      "kind": "serve_local",
+      "actor": "B",
+      "service": "graph.wake"
+    },
+    {
+      "id": "s010",
+      "kind": "serve_local",
+      "actor": "C",
+      "service": "graph.wake"
+    },
+    {
+      "id": "s011",
+      "kind": "serve_local",
+      "actor": "D",
+      "service": "graph.wake"
+    },
+    {
+      "id": "s012",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "B",
+      "dest": "C",
+      "selector": {
+        "depth": 1
+      }
+    },
+    {
+      "id": "s013",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "B",
+      "dest": "D",
+      "selector": {
+        "depth": 1
+      }
+    },
+    {
+      "id": "s014",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "C",
+      "dest": "B",
+      "selector": {
+        "depth": 1
+      }
+    },
+    {
+      "id": "s015",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "C",
+      "dest": "D",
+      "selector": {
+        "depth": 1
+      }
+    },
+    {
+      "id": "s016",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "D",
+      "dest": "C",
+      "selector": {
+        "depth": 1
+      }
+    },
+    {
+      "id": "s017",
+      "kind": "serve_local",
+      "actor": "B",
+      "service": "acquire.scan",
+      "until": "exhausted"
+    },
+    {
+      "id": "s018",
+      "kind": "deliver_pending",
+      "lane": "G",
+      "source": "D",
+      "dest": "B",
+      "selector": {
+        "depth": 1
+      }
+    },
+    {
+      "id": "s019",
+      "kind": "serve_local",
+      "actor": "B",
+      "service": "acquire.scan",
+      "until": "checking"
+    },
+    {
+      "id": "s020",
+      "kind": "serve_local",
+      "actor": "B",
+      "service": "acquire.check",
+      "resource": "transient_refusal"
+    },
+    {
+      "id": "s021",
+      "kind": "serve_local",
+      "actor": "B",
+      "service": "acquire.check",
+      "resource": "transient_refusal"
+    },
+    {
+      "id": "s022",
+      "kind": "serve_local",
+      "actor": "B",
+      "service": "acquire.check",
+      "resource": "fit",
+      "until": "proof_ok"
+    },
+    {
+      "id": "s023",
+      "kind": "serve_local",
+      "actor": "B",
+      "service": "acquire.pack",
+      "until": "package_ready"
+    },
+    {
+      "id": "s024",
+      "kind": "serve_local",
+      "actor": "B",
+      "service": "selector.pin",
+      "until": "accepted_pin"
+    },
+    {
+      "id": "s025",
+      "kind": "phase_clock",
+      "actor": "B",
+      "action": "open1",
+      "poll": 0,
+      "cap": {
+        "source": "accepted_pin",
+        "actor": "B",
+        "field": "size",
+        "offset": -1
+      }
+    },
+    {
+      "id": "s026",
+      "kind": "phase_clock",
+      "actor": "C",
+      "action": "open1",
+      "poll": 0,
+      "cap": {
+        "source": "accepted_pin",
+        "actor": "B",
+        "field": "size",
+        "offset": -1
+      }
+    },
+    {
+      "id": "s027",
+      "kind": "phase_clock",
+      "actor": "D",
+      "action": "open1",
+      "poll": 0,
+      "cap": {
+        "source": "accepted_pin",
+        "actor": "B",
+        "field": "size",
+        "offset": -1
+      }
+    },
+    {
+      "id": "s028",
+      "kind": "phase_clock",
+      "actor": "B",
+      "action": "close1_open2",
+      "poll": 0
+    },
+    {
+      "id": "s029",
+      "kind": "phase_clock",
+      "actor": "C",
+      "action": "close1_open2",
+      "poll": 0
+    },
+    {
+      "id": "s030",
+      "kind": "phase_clock",
+      "actor": "D",
+      "action": "close1_open2",
+      "poll": 0
+    },
+    {
+      "id": "s031",
+      "kind": "phase_clock",
+      "actor": "B",
+      "action": "close2_open3",
+      "poll": 0
+    },
+    {
+      "id": "s032",
+      "kind": "phase_clock",
+      "actor": "C",
+      "action": "close2_open3",
+      "poll": 0
+    },
+    {
+      "id": "s033",
+      "kind": "phase_clock",
+      "actor": "D",
+      "action": "close2_open3",
+      "poll": 0
+    },
+    {
+      "id": "s034",
+      "kind": "phase_clock",
+      "actor": "B",
+      "action": "next_poll",
+      "poll": 0
+    },
+    {
+      "id": "s035",
+      "kind": "phase_clock",
+      "actor": "B",
+      "action": "open1",
+      "poll": 1,
+      "cap": {
+        "source": "accepted_pin",
+        "actor": "B",
+        "field": "size",
+        "offset": 0
+      }
+    },
+    {
+      "id": "s036",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "B",
+      "dest": "C",
+      "selector": {
+        "phase": 1,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s037",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "B",
+      "dest": "D",
+      "selector": {
+        "phase": 1,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s038",
+      "kind": "phase_clock",
+      "actor": "C",
+      "action": "next_poll",
+      "poll": 0
+    },
+    {
+      "id": "s039",
+      "kind": "phase_clock",
+      "actor": "C",
+      "action": "open1",
+      "poll": 1,
+      "cap": {
+        "source": "accepted_pin",
+        "actor": "B",
+        "field": "size",
+        "offset": 0
+      }
+    },
+    {
+      "id": "s040",
+      "kind": "phase_clock",
+      "actor": "D",
+      "action": "next_poll",
+      "poll": 0
+    },
+    {
+      "id": "s041",
+      "kind": "phase_clock",
+      "actor": "D",
+      "action": "open1",
+      "poll": 1,
+      "cap": {
+        "source": "accepted_pin",
+        "actor": "B",
+        "field": "size",
+        "offset": 0
+      }
+    },
+    {
+      "id": "s042",
+      "kind": "phase_clock",
+      "actor": "B",
+      "action": "close1_open2",
+      "poll": 1
+    },
+    {
+      "id": "s043",
+      "kind": "phase_clock",
+      "actor": "C",
+      "action": "close1_open2",
+      "poll": 1
+    },
+    {
+      "id": "s044",
+      "kind": "phase_clock",
+      "actor": "D",
+      "action": "close1_open2",
+      "poll": 1
+    },
+    {
+      "id": "s045",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "C",
+      "dest": "B",
+      "selector": {
+        "phase": 2,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s046",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "C",
+      "dest": "D",
+      "selector": {
+        "phase": 2,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s047",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "D",
+      "dest": "B",
+      "selector": {
+        "phase": 2,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s048",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "D",
+      "dest": "C",
+      "selector": {
+        "phase": 2,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s049",
+      "kind": "phase_clock",
+      "actor": "B",
+      "action": "close2_open3",
+      "poll": 1
+    },
+    {
+      "id": "s050",
+      "kind": "phase_clock",
+      "actor": "C",
+      "action": "close2_open3",
+      "poll": 1
+    },
+    {
+      "id": "s051",
+      "kind": "phase_clock",
+      "actor": "D",
+      "action": "close2_open3",
+      "poll": 1
+    },
+    {
+      "id": "s052",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "B",
+      "dest": "C",
+      "selector": {
+        "phase": 3,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s053",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "B",
+      "dest": "D",
+      "selector": {
+        "phase": 3,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s054",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "C",
+      "dest": "B",
+      "selector": {
+        "phase": 3,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s055",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "C",
+      "dest": "D",
+      "selector": {
+        "phase": 3,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s056",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "D",
+      "dest": "B",
+      "selector": {
+        "phase": 3,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s057",
+      "kind": "deliver_pending",
+      "lane": "S",
+      "source": "D",
+      "dest": "C",
+      "selector": {
+        "phase": 3,
+        "poll": 1
+      }
+    },
+    {
+      "id": "s058",
+      "kind": "serve_local",
+      "actor": "C",
+      "service": "acquire.scan",
+      "until": "checking"
+    },
+    {
+      "id": "s059",
+      "kind": "serve_local",
+      "actor": "C",
+      "service": "acquire.check",
+      "resource": "transient_refusal"
+    },
+    {
+      "id": "s060",
+      "kind": "phase_clock",
+      "actor": "B",
+      "action": "next_poll",
+      "poll": 1
+    },
+    {
+      "id": "s061",
+      "kind": "phase_clock",
+      "actor": "C",
+      "action": "next_poll",
+      "poll": 1
+    },
+    {
+      "id": "s062",
+      "kind": "phase_clock",
+      "actor": "D",
+      "action": "next_poll",
+      "poll": 1
+    },
+    {
+      "id": "s063",
+      "kind": "serve_local",
+      "actor": "C",
+      "service": "registry.retire",
+      "until": "marked"
+    },
+    {
+      "id": "s064",
+      "kind": "serve_local",
+      "actor": "B",
+      "service": "issue",
+      "until": "entry_complete"
+    },
+    {
+      "id": "s065",
+      "kind": "serve_local",
+      "actor": "C",
+      "service": "issue",
+      "until": "entry_complete"
+    },
+    {
+      "id": "s066",
+      "kind": "serve_local",
+      "actor": "D",
+      "service": "issue",
+      "until": "entry_complete"
+    }
+  ]
+}

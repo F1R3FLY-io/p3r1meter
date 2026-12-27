@@ -1,0 +1,55 @@
+positive events 288 named checks 26
+  summary {"E": "d2862123904f5ab5b9b39e179c3e7a911dd75b2a3dc678f66b9cf1f7bce5678b", "M": 1, "anchor": "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b", "m": "8275a7cebe14bdf258c2098ad406e36985633c290a45635b66e29eb165af6bac", "outputs": {"B": ["231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b"], "C": ["231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b"], "D": ["231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b"]}, "prior": "70b269a4675653f5eb20c2e49a8903076741e93eaff5d13c797cf22f8c3c09f5", "size": 5433}
+  PASS missing D1: finite search no strict pack, not false about global graph
+  PASS duplicate factor refused B0
+  PASS actual scoped joined result before packaging B0
+  PASS strict BCD actual tuple
+  PASS pin requires selector lease
+  PASS actual selector latch
+  PASS duplicate ack inert
+  PASS under-cap WAIT all
+  PASS B lease across WAIT
+  PASS early next poll staged
+  PASS no extra G insertion from S
+  PASS common exact sealed set
+  PASS actual commits all
+  PASS same logical prior
+  PASS all indexed logs exactly B0
+  PASS pin reclaimed only after target+poll leases
+  PASS child exact proof d3
+  PASS child exact proof d4
+  PASS old snapshot retained
+  PASS reflexive object proof not strict Q
+  PASS old actual deposit before physical mark
+  PASS wrong producer refused
+  PASS old owner generation/mode invalid
+  PASS no dependent dispatch after mark
+  PASS no late Ok after mark
+  PASS retirement slot exactly once
+adverse events 420 named checks 16
+  summary {"E": "9679b6f859588e7edf5cd4dc59e94b13220401cb9c1a5bfbffd32439e52da9f0", "M": 1, "S_only_A1": "7cbe9fe1d8f28a468c9946bcb859d1dd481c0696b2b26e3c363ee7de2195920b", "anchor": "13067ec95a554a1f30a3884898d3c5eaf94c5fa4b7f0f4abc7d53d4206b15e41", "competing_root": "790b779a2030970adaa3bf3f77648aee4fbed76d9867f69efe84c92102241156", "manifest": "44810a7db512f50f79bd8abf64c735834e88fdc7f841d6763beaceb1d5a7addc", "raw_log": ["13067ec95a554a1f30a3884898d3c5eaf94c5fa4b7f0f4abc7d53d4206b15e41", "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496", "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b", "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b", "a2782bf25a807186fd86ca0034dd31d5f197ea829ae1e5bf3b164d2985121bec", "790b779a2030970adaa3bf3f77648aee4fbed76d9867f69efe84c92102241156", "6ec3b15d24984e95dcec01a8b16a8ab32c03301ad282f7c687a87b5a7547af51", "70fc861c196898774b6550b09dc08dc4b3db3c93cf241c28513e831dc78ed303", "bede44c5a516309d773eda471d674e2bcc6e856c1dcb7471c546e9d1513d7c01"], "reflexive_G_authors": ["A", "B", "C"], "strict_G_authors": ["B", "C"]}
+  PASS S-only strict faulty C manifest valid
+  PASS fault origin value relayed to common set
+  PASS S-only manifest committed, A1 still absent in G
+  PASS honest B2 raw ancestry contains both incomparable A roots
+  PASS duplicate factor refused B1
+  PASS actual scoped joined result before packaging B1
+  PASS actual later commit target 1
+  PASS duplicate factor refused B2
+  PASS actual scoped joined result before packaging B2
+  PASS actual later commit target 2
+  PASS faulty selected anchor M+3 new proof
+  PASS actual raw logs equal and both A roots precede B2
+  PASS G-only strict approvals B
+  PASS G-only strict approvals C
+  PASS G-only strict approvals D
+  PASS no G strict pack for A0
+no_aligned_S events 98 named checks 6
+  summary {"B_commit": false, "B_locked": [["C", 0, 0, "genesis"], "8275a7cebe14bdf258c2098ad406e36985633c290a45635b66e29eb165af6bac"], "C_D_WAIT": true, "E": "d2862123904f5ab5b9b39e179c3e7a911dd75b2a3dc678f66b9cf1f7bce5678b", "manifest": "8275a7cebe14bdf258c2098ad406e36985633c290a45635b66e29eb165af6bac", "prior": "genesis", "target": 0}
+  PASS duplicate factor refused B0
+  PASS actual scoped joined result before packaging B0
+  PASS late single addition inert C
+  PASS late single addition inert D
+  PASS missing S1 delivery: differing sealed sets, no B commit
+  PASS no automatic boundary commit
+TOTAL 48 named checks; symbolic finite fixture only
