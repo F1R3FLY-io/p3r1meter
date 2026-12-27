@@ -82,14 +82,33 @@ printf 'syntax="proto3"; message P {string s = 1;}\n' > "$P/probe.proto"
 wc -c "$P/probe.pb"
 ```
 
-Manager: Debian signed indexes successfully fetched; seven packages downloaded and extracted privately. protobuf packages 3.21.12-11+deb13u1; LMDB packages 0.9.31-1+b2. Actual `libprotoc 3.21.12` created a 42-byte descriptor, LMDB header and linker path present. No cmake installed: only add if actual target requires it.
+Manager: Debian signed indexes successfully fetched; seven packages downloaded and extracted privately. protobuf packages 3.21.12-11+deb13u1; LMDB packages 0.9.31-1+b2. Actual `libprotoc 3.21.12` created a 42-byte descriptor, LMDB header and linker path present. First build stopped at locked crate `libz-ng-sys v1.1.29` with missing CMake (exit 101). The following verified private follow-up is required for this target. Use it before attempting a fresh build.
+
+```bash
+mkdir -p "$A/cmake-packages"
+cd "$A/cmake-packages"
+APT_CONFIG="$A/apt.conf" apt-get download cmake cmake-data librhash1 libuv1t64
+for f in *.deb; do dpkg-deb --show "$f"; sha256sum "$f"; dpkg-deb -x "$f" "$S"; done
+export PATH="$S/usr/bin:$PATH"
+export LD_LIBRARY_PATH="$S/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+ldd "$S/usr/bin/cmake"
+"$S/usr/bin/cmake" --version
+mkdir -p "$P/cmake-probe"
+printf '%s\n' 'cmake_minimum_required(VERSION 3.18)' 'project(native_probe C)' 'add_executable(probe main.c)' > "$P/cmake-probe/CMakeLists.txt"
+printf '%s\n' 'int main(void){return 0;}' > "$P/cmake-probe/main.c"
+"$S/usr/bin/cmake" -S "$P/cmake-probe" -B "$P/cmake-probe/build"
+"$S/usr/bin/cmake" --build "$P/cmake-probe/build"
+"$P/cmake-probe/build/probe"
+```
+
+Manager: cmake 3.31.6-2 and cmake-data 3.31.6-2, librhash1 1.4.5-1, libuv1t64 1.50.0-2. Actual CMake 3.31.6 configured, compiled, linked and ran the C probe with exit 0. The same locked native control was restarted without changing the runtime.
 
 ## Runtime control (not app acceptance)
 
 In the same process-local environment:
 
 ```bash
-export PROTOC="$S/usr/bin/protoc" PROTOC_INCLUDE="$S/usr/include"
+export PROTOC="$S/usr/bin/protoc" PROTOC_INCLUDE="$S/usr/include" CMAKE="$S/usr/bin/cmake"
 export CPATH="$S/usr/include${CPATH:+:$CPATH}"
 export LIBRARY_PATH="$S/usr/lib/x86_64-linux-gnu${LIBRARY_PATH:+:$LIBRARY_PATH}"
 export CARGO_NET_GIT_FETCH_WITH_CLI=true GIT_SSL_CAINFO="$SSL_CERT_FILE" CARGO_HTTP_SSL_CAINFO="$SSL_CERT_FILE" GIT_TERMINAL_PROMPT=0
