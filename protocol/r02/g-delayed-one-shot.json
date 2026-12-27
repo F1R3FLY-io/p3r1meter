@@ -1,0 +1,109 @@
+{
+  "label": "dev2-r02-g-delayed-one-shot",
+  "steps": [
+    {
+      "install": "CProofSlice",
+      "path": "../../theories/CProofSlice.theory",
+      "observation": "p3r1meter/cfl-r02/install",
+      "expect": {
+        "accepted": "5c59e26aaf0e307512fc8c5f950827163e3a9ab6a5a18e82903b491c4dc44702"
+      }
+    },
+    {
+      "path": "g-delayed-one-shot.rho",
+      "observations": [
+        {
+          "channel": "p3r1meter/cfl-r02/observation",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/guard",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/product-completed",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/terminal",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/retained",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/diagnostic",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/retirement",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/discharged",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/retry",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/reachback",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/seal-probe",
+          "expect": [],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/cfl/g-accepted",
+          "expect": [
+            [
+              1,
+              "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b"
+            ],
+            [
+              13,
+              "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496"
+            ],
+            [
+              19,
+              "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"
+            ],
+            [
+              25,
+              "60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3"
+            ],
+            [
+              37,
+              "e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41"
+            ]
+          ],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/cfl/g-status",
+          "expect": [
+            "pending"
+          ]
+        },
+        {
+          "channel": "p3r1meter/cfl/g-refused",
+          "expect": []
+        }
+      ]
+    }
+  ]
+}

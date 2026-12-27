@@ -1,0 +1,75 @@
+{
+  "label": "dev2-r02-reachback_true",
+  "steps": [
+    {
+      "install": "CProofSlice",
+      "path": "../../theories/CProofSlice.theory",
+      "observation": "p3r1meter/cfl-r02/install",
+      "expect": {
+        "accepted": "5c59e26aaf0e307512fc8c5f950827163e3a9ab6a5a18e82903b491c4dc44702"
+      }
+    },
+    {
+      "path": "reachback_true.rho",
+      "observations": [
+        {
+          "channel": "p3r1meter/cfl-r02/observation",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/guard",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/product-completed",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/terminal",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/retained",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/diagnostic",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/retirement",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/discharged",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/retry",
+          "expect": [],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/reachback",
+          "expect": [
+            true
+          ],
+          "indexed": false
+        },
+        {
+          "channel": "p3r1meter/cfl-r02/seal-probe",
+          "expect": [],
+          "indexed": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Dev3 exact G input projection: [(1, 'B0'), (13, 'C0'), (19, 'D0'), (25, 'B1'), (37, 'C1'), (50, 'D1')]
+2 native source candidates; delayed prefix withholds actual D1 arrival; no decision claimed.
+19 assembled source candidates plus 12 exact Dev1 probe manifests; expected-only, native runner required
+PASS 50 generated Dev4 files byte-identical after stricter caller-bound projection
+positive.rho SHA256 9099d70fbe0f4c4f7b402593bc7aea0062b21277b552ea5116dbd68ec296f8c4
+Not an integrated Dev4 commit or native/replay rerun; external admission.py still requires ProductPort migration.

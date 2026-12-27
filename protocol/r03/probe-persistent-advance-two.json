@@ -1,0 +1,79 @@
+{
+  "label": "dev2-r03-probe-persistent-advance-two",
+  "steps": [
+    {
+      "path": "probe-persistent-advance-two.rho",
+      "observations": [
+        {
+          "channel": "p3r1meter/dev3/state-probe/received",
+          "expect": [
+            [
+              1,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              2,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/state-probe/published",
+          "expect": [
+            [
+              1,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              2,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "indexed": true
+        },
+        {
+          "channel": "p3r1meter/dev3/state-probe/final",
+          "expect": [
+            [
+              2,
+              true,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "indexed": true
+        }
+      ],
+      "snapshot_observations": []
+    }
+  ]
+}

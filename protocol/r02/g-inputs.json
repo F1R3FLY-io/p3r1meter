@@ -1,0 +1,81 @@
+{
+  "source": "Dev3 R01 historical positive event file",
+  "projection": [
+    {
+      "index": 1,
+      "kind": "G_CREATE_ACCEPT",
+      "actor": "B",
+      "body": "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b",
+      "author": "B",
+      "depth": 0,
+      "parents": []
+    },
+    {
+      "index": 13,
+      "kind": "G_ARRIVE",
+      "actor": "B",
+      "body": "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496",
+      "author": "C",
+      "depth": 0,
+      "parents": []
+    },
+    {
+      "index": 19,
+      "kind": "G_ARRIVE",
+      "actor": "B",
+      "body": "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b",
+      "author": "D",
+      "depth": 0,
+      "parents": []
+    },
+    {
+      "index": 25,
+      "kind": "G_CREATE_ACCEPT",
+      "actor": "B",
+      "body": "60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3",
+      "author": "B",
+      "depth": 1,
+      "parents": [
+        "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496",
+        "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b",
+        "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"
+      ]
+    },
+    {
+      "index": 37,
+      "kind": "G_ARRIVE",
+      "actor": "B",
+      "body": "e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41",
+      "author": "C",
+      "depth": 1,
+      "parents": [
+        "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496",
+        "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b",
+        "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"
+      ]
+    },
+    {
+      "index": 50,
+      "kind": "G_ARRIVE",
+      "actor": "B",
+      "body": "c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6",
+      "author": "D",
+      "depth": 1,
+      "parents": [
+        "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496",
+        "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b",
+        "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b"
+      ]
+    }
+  ],
+  "missing_D1_index": 50,
+  "body_transport_mapping": {
+    "231f709165aa64315ba6f016301f008cdbefaf6ba979b8572340973f362cf07b": 0,
+    "0f9b9fbbe93dc85d5657aa5e58bf06eaed62e2469b59dc0656d17b925be06496": 1,
+    "ba431ebef34180faeb83300543c7d727dd00a99c22d28f1d7e37222bffb77f0b": 2,
+    "60dac61d724c996c4735b37691e13511995847547d87f6302836b37315a10bd3": 10,
+    "e66fae90ead76e398713814484c7e63b2eb62de2f03129364de9b069a2825a41": 11,
+    "c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6": 12
+  },
+  "status": "EXPECTED_ONLY"
+}

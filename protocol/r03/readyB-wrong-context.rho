@@ -1,0 +1,271 @@
+// Dev3 R02 finite actual G / scan candidate; one-shot continuation unroll.
+new ack0,ack1,ack10,ack11,ack12,ack13,ack14,ack15,ack16,ack17,ack18,ack19,ack2,ack3,ack4,ack5,ack6,ack7,ack8,ack9,gate0,gate1,gate10,gate11,gate12,gate13,gate14,gate15,gate16,gate17,gate18,gate19,gate2,gate3,gate4,gate5,gate6,gate7,gate8,gate9,inbox12,inbox13,inbox14,inbox15,inbox16,inbox18,inbox3,inbox4,inbox5,inbox6,inbox7,inbox8,queueB0A,queueB0C,queueB0D,queueB1A,queueB1C,queueB1D,queueC0A,queueC0B,queueC0D,queueC1A,queueC1B,queueC1D,queueD0A,queueD0B,queueD0C,queueD1A,queueD1B,queueD1C,readyB,silentA,stateB0,stateB1,stateB2,stateB3,stateB4,stateB5,stateB6,stateB7,stateB8,stateC0,stateC1,stateC2,stateC3,stateC4,stateC5,stateC6,stateD0,stateD1,stateD2,stateD3,stateD4,stateD5,stateD6 in {
+  stateB0!(-1,-1,-1,-1,-1,-1,-1) |
+       stateC0!(-1,-1,-1,-1,-1,-1,-1) |
+       stateD0!(-1,-1,-1,-1,-1,-1,-1) |
+       for (_ <- gate0 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateB0) { if (head == -1 and b0 == -1) { @"p3r1meter/dev3/g-prefix/work"!([0,"B","graph.init",head]) |
+       stateB1!(0,0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/create"!([0,"B",[0,"B",0,[],1]]) |
+       queueB0A!(0,"B",0,[],1,[[0,"B",0,[],1]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([0,"B","A",[0,"B",0,[],1],[[0,"B",0,[],1]]]) |
+       queueB0C!(0,"B",0,[],1,[[0,"B",0,[],1]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([2,"B","C",[0,"B",0,[],1],[[0,"B",0,[],1]]]) |
+       queueB0D!(0,"B",0,[],1,[[0,"B",0,[],1]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([3,"B","D",[0,"B",0,[],1],[[0,"B",0,[],1]]]) |
+       ack0!(true) } else { stateB1!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([0,"B","graph.init"]) |
+       ack0!(false) } } |
+       for (_ <- gate1 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateC0) { if (head == -1 and c0 == -1) { @"p3r1meter/dev3/g-prefix/work"!([1,"C","graph.init",head]) |
+       stateC1!(0,b0,1,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/create"!([1,"C",[1,"C",0,[],4]]) |
+       queueC0A!(1,"C",0,[],4,[[1,"C",0,[],4]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([10,"C","A",[1,"C",0,[],4],[[1,"C",0,[],4]]]) |
+       queueC0B!(1,"C",0,[],4,[[1,"C",0,[],4]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([11,"C","B",[1,"C",0,[],4],[[1,"C",0,[],4]]]) |
+       queueC0D!(1,"C",0,[],4,[[1,"C",0,[],4]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([13,"C","D",[1,"C",0,[],4],[[1,"C",0,[],4]]]) |
+       ack1!(true) } else { stateC1!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([1,"C","graph.init"]) |
+       ack1!(false) } } |
+       for (_ <- gate2 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateD0) { if (head == -1 and d0 == -1) { @"p3r1meter/dev3/g-prefix/work"!([2,"D","graph.init",head]) |
+       stateD1!(0,b0,c0,2,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/create"!([2,"D",[2,"D",0,[],7]]) |
+       queueD0A!(2,"D",0,[],7,[[2,"D",0,[],7]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([20,"D","A",[2,"D",0,[],7],[[2,"D",0,[],7]]]) |
+       queueD0B!(2,"D",0,[],7,[[2,"D",0,[],7]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([21,"D","B",[2,"D",0,[],7],[[2,"D",0,[],7]]]) |
+       queueD0C!(2,"D",0,[],7,[[2,"D",0,[],7]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([22,"D","C",[2,"D",0,[],7],[[2,"D",0,[],7]]]) |
+       ack2!(true) } else { stateD1!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([2,"D","graph.init"]) |
+       ack2!(false) } } |
+       for (_ <- gate3 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueB0C) { inbox3!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox3 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateC1) { @"p3r1meter/dev3/g-prefix/arrive"!([3,"B","C",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 0 and rauthor == "B" and rdepth == 0 and rparents == [] and rrecord == 1 and rclosure == [[0,"B",0,[],1]] and b0 == -1) { stateC2!(head,rid,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/accept"!([3,"C",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack3!(true) } else { stateC2!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([3,"C","deliver_pending"]) |
+       ack3!(false) } } |
+       for (_ <- gate4 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueB0D) { inbox4!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox4 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateD1) { @"p3r1meter/dev3/g-prefix/arrive"!([4,"B","D",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 0 and rauthor == "B" and rdepth == 0 and rparents == [] and rrecord == 1 and rclosure == [[0,"B",0,[],1]] and b0 == -1) { stateD2!(head,rid,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/accept"!([4,"D",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack4!(true) } else { stateD2!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([4,"D","deliver_pending"]) |
+       ack4!(false) } } |
+       for (_ <- gate5 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueC0B) { inbox5!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox5 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateB1) { @"p3r1meter/dev3/g-prefix/arrive"!([5,"C","B",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 1 and rauthor == "C" and rdepth == 0 and rparents == [] and rrecord == 4 and rclosure == [[1,"C",0,[],4]] and c0 == -1) { stateB2!(head,b0,rid,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/accept"!([5,"B",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack5!(true) } else { stateB2!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([5,"B","deliver_pending"]) |
+       ack5!(false) } } |
+       for (_ <- gate6 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueC0D) { inbox6!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox6 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateD2) { @"p3r1meter/dev3/g-prefix/arrive"!([6,"C","D",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 1 and rauthor == "C" and rdepth == 0 and rparents == [] and rrecord == 4 and rclosure == [[1,"C",0,[],4]] and c0 == -1) { stateD3!(head,b0,rid,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/accept"!([6,"D",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack6!(true) } else { stateD3!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([6,"D","deliver_pending"]) |
+       ack6!(false) } } |
+       for (_ <- gate7 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueD0B) { inbox7!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox7 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateB2) { @"p3r1meter/dev3/g-prefix/arrive"!([7,"D","B",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 2 and rauthor == "D" and rdepth == 0 and rparents == [] and rrecord == 7 and rclosure == [[2,"D",0,[],7]] and d0 == -1) { stateB3!(head,b0,c0,rid,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/accept"!([7,"B",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack7!(true) } else { stateB3!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([7,"B","deliver_pending"]) |
+       ack7!(false) } } |
+       for (_ <- gate8 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueD0C) { inbox8!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox8 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateC2) { @"p3r1meter/dev3/g-prefix/arrive"!([8,"D","C",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 2 and rauthor == "D" and rdepth == 0 and rparents == [] and rrecord == 7 and rclosure == [[2,"D",0,[],7]] and d0 == -1) { stateC3!(head,b0,c0,rid,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/accept"!([8,"C",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack8!(true) } else { stateC3!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([8,"C","deliver_pending"]) |
+       ack8!(false) } } |
+       for (_ <- gate9 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateB3) { if (head == 0 and b0 == 0 and c0 == 1 and d0 == 2 and b1 == -1) { @"p3r1meter/dev3/g-prefix/work"!([9,"B","graph.wake",head]) |
+       stateB4!(1,b0,c0,d0,10,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/create"!([9,"B",[10,"B",1,[b0,c0,d0],13]]) |
+       queueB1A!(10,"B",1,[b0,c0,d0],13,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([90,"B","A",[10,"B",1,[b0,c0,d0],13],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]]) |
+       queueB1C!(10,"B",1,[b0,c0,d0],13,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([92,"B","C",[10,"B",1,[b0,c0,d0],13],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]]) |
+       queueB1D!(10,"B",1,[b0,c0,d0],13,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([93,"B","D",[10,"B",1,[b0,c0,d0],13],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[10,"B",1,[b0,c0,d0],13]]]) |
+       ack9!(true) } else { stateB4!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([9,"B","graph.wake"]) |
+       ack9!(false) } } |
+       for (_ <- gate10 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateC3) { if (head == 0 and b0 == 0 and c0 == 1 and d0 == 2 and c1 == -1) { @"p3r1meter/dev3/g-prefix/work"!([10,"C","graph.wake",head]) |
+       stateC4!(1,b0,c0,d0,b1,11,d1) |
+       @"p3r1meter/dev3/g-prefix/create"!([10,"C",[11,"C",1,[b0,c0,d0],19]]) |
+       queueC1A!(11,"C",1,[b0,c0,d0],19,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[11,"C",1,[b0,c0,d0],19]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([100,"C","A",[11,"C",1,[b0,c0,d0],19],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[11,"C",1,[b0,c0,d0],19]]]) |
+       queueC1B!(11,"C",1,[b0,c0,d0],19,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[11,"C",1,[b0,c0,d0],19]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([101,"C","B",[11,"C",1,[b0,c0,d0],19],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[11,"C",1,[b0,c0,d0],19]]]) |
+       queueC1D!(11,"C",1,[b0,c0,d0],19,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[11,"C",1,[b0,c0,d0],19]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([103,"C","D",[11,"C",1,[b0,c0,d0],19],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[11,"C",1,[b0,c0,d0],19]]]) |
+       ack10!(true) } else { stateC4!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([10,"C","graph.wake"]) |
+       ack10!(false) } } |
+       for (_ <- gate11 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateD3) { if (head == 0 and b0 == 0 and c0 == 1 and d0 == 2 and d1 == -1) { @"p3r1meter/dev3/g-prefix/work"!([11,"D","graph.wake",head]) |
+       stateD4!(1,b0,c0,d0,b1,c1,12) |
+       @"p3r1meter/dev3/g-prefix/create"!([11,"D",[12,"D",1,[b0,c0,d0],25]]) |
+       queueD1A!(12,"D",1,[b0,c0,d0],25,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[12,"D",1,[b0,c0,d0],25]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([110,"D","A",[12,"D",1,[b0,c0,d0],25],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[12,"D",1,[b0,c0,d0],25]]]) |
+       queueD1B!(12,"D",1,[b0,c0,d0],25,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[12,"D",1,[b0,c0,d0],25]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([111,"D","B",[12,"D",1,[b0,c0,d0],25],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[12,"D",1,[b0,c0,d0],25]]]) |
+       queueD1C!(12,"D",1,[b0,c0,d0],25,[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[12,"D",1,[b0,c0,d0],25]]) |
+       @"p3r1meter/dev3/g-prefix/send"!([112,"D","C",[12,"D",1,[b0,c0,d0],25],[[b0,"B",0,[],1],[c0,"C",0,[],4],[d0,"D",0,[],7],[12,"D",1,[b0,c0,d0],25]]]) |
+       ack11!(true) } else { stateD4!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([11,"D","graph.wake"]) |
+       ack11!(false) } } |
+       for (_ <- gate12 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueB1C) { inbox12!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox12 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateC4) { @"p3r1meter/dev3/g-prefix/arrive"!([12,"B","C",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 10 and rauthor == "B" and rdepth == 1 and rparents == [0,1,2] and rrecord == 13 and rclosure == [[0,"B",0,[],1],[1,"C",0,[],4],[2,"D",0,[],7],[10,"B",1,[0,1,2],13]] and b1 == -1 and b0 == 0 and c0 == 1 and d0 == 2) { stateC5!(head,b0,c0,d0,rid,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/accept"!([12,"C",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack12!(true) } else { stateC5!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([12,"C","deliver_pending"]) |
+       ack12!(false) } } |
+       for (_ <- gate13 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueB1D) { inbox13!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox13 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateD4) { @"p3r1meter/dev3/g-prefix/arrive"!([13,"B","D",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 10 and rauthor == "B" and rdepth == 1 and rparents == [0,1,2] and rrecord == 13 and rclosure == [[0,"B",0,[],1],[1,"C",0,[],4],[2,"D",0,[],7],[10,"B",1,[0,1,2],13]] and b1 == -1 and b0 == 0 and c0 == 1 and d0 == 2) { stateD5!(head,b0,c0,d0,rid,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/accept"!([13,"D",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack13!(true) } else { stateD5!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([13,"D","deliver_pending"]) |
+       ack13!(false) } } |
+       for (_ <- gate14 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueC1B) { inbox14!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox14 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateB4) { @"p3r1meter/dev3/g-prefix/arrive"!([14,"C","B",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 11 and rauthor == "C" and rdepth == 1 and rparents == [0,1,2] and rrecord == 19 and rclosure == [[0,"B",0,[],1],[1,"C",0,[],4],[2,"D",0,[],7],[11,"C",1,[0,1,2],19]] and c1 == -1 and b0 == 0 and c0 == 1 and d0 == 2) { stateB5!(head,b0,c0,d0,b1,rid,d1) |
+       @"p3r1meter/dev3/g-prefix/accept"!([14,"B",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack14!(true) } else { stateB5!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([14,"B","deliver_pending"]) |
+       ack14!(false) } } |
+       for (_ <- gate15 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueC1D) { inbox15!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox15 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateD5) { @"p3r1meter/dev3/g-prefix/arrive"!([15,"C","D",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 11 and rauthor == "C" and rdepth == 1 and rparents == [0,1,2] and rrecord == 19 and rclosure == [[0,"B",0,[],1],[1,"C",0,[],4],[2,"D",0,[],7],[11,"C",1,[0,1,2],19]] and c1 == -1 and b0 == 0 and c0 == 1 and d0 == 2) { stateD6!(head,b0,c0,d0,b1,rid,d1) |
+       @"p3r1meter/dev3/g-prefix/accept"!([15,"D",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack15!(true) } else { stateD6!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([15,"D","deliver_pending"]) |
+       ack15!(false) } } |
+       for (_ <- gate16 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueD1C) { inbox16!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox16 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateC5) { @"p3r1meter/dev3/g-prefix/arrive"!([16,"D","C",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 12 and rauthor == "D" and rdepth == 1 and rparents == [0,1,2] and rrecord == 25 and rclosure == [[0,"B",0,[],1],[1,"C",0,[],4],[2,"D",0,[],7],[12,"D",1,[0,1,2],25]] and d1 == -1 and b0 == 0 and c0 == 1 and d0 == 2) { stateC6!(head,b0,c0,d0,b1,c1,rid) |
+       @"p3r1meter/dev3/g-prefix/accept"!([16,"C",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack16!(true) } else { stateC6!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([16,"C","deliver_pending"]) |
+       ack16!(false) } } |
+       for (_ <- gate17 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateB5) { @"p3r1meter/dev3/g-prefix/work"!([17,"B","acquire.scan",head]) | if (b0 == 0 and c0 == 1 and d0 == 2 and b1 == 10 and c1 == 11 and d1 == 12) { @"p3r1meter/dev3/g-prefix/scan"!([17,"B","checking",[b0,c0,d0,b1,c1,d1]]) |
+       @"p3r1meter/dev3/g-prefix/snapshot"!([17,"B","C","C-fixture","6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c",84,0,"genesis",0,0,17,[b0,c0,d0,b1,c1,d1]]) |
+       readyB!("C","C-fixture","6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c",84,0,"genesis",0,0,17,b0,b1,c1,d1,[b0,c0,d0,b1,c1,d1]) |
+       stateB6!(head,b0,c0,d0,b1,c1,d1) |
+       ack17!(true) } else { @"p3r1meter/dev3/g-prefix/scan"!([17,"B","exhausted",[b0,c0,d0,b1,c1,d1]]) |
+       stateB6!(head,b0,c0,d0,b1,c1,d1) |
+       ack17!(true) } } |
+       for (_ <- gate18 & @rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- queueD1B) { inbox18!(rid,rauthor,rdepth,rparents,rrecord,rclosure) } |
+       for (@rid,@rauthor,@rdepth,@rparents,@rrecord,@rclosure <- inbox18 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateB6) { @"p3r1meter/dev3/g-prefix/arrive"!([18,"D","B",[rid,rauthor,rdepth,rparents,rrecord],rclosure]) | if (rid == 12 and rauthor == "D" and rdepth == 1 and rparents == [0,1,2] and rrecord == 25 and rclosure == [[0,"B",0,[],1],[1,"C",0,[],4],[2,"D",0,[],7],[12,"D",1,[0,1,2],25]] and d1 == -1 and b0 == 0 and c0 == 1 and d0 == 2) { stateB7!(head,b0,c0,d0,b1,c1,rid) |
+       @"p3r1meter/dev3/g-prefix/accept"!([18,"B",[rid,rauthor,rdepth,rparents,rrecord]]) |
+       ack18!(true) } else { stateB7!(head,b0,c0,d0,b1,c1,d1) |
+       @"p3r1meter/dev3/g-prefix/refused"!([18,"B","deliver_pending"]) |
+       ack18!(false) } } |
+       for (_ <- gate19 & @head,@b0,@c0,@d0,@b1,@c1,@d1 <- stateB7) { @"p3r1meter/dev3/g-prefix/work"!([19,"B","acquire.scan",head]) | if (b0 == 0 and c0 == 1 and d0 == 2 and b1 == 10 and c1 == 11 and d1 == 12) { @"p3r1meter/dev3/g-prefix/scan"!([19,"B","checking",[b0,c0,d0,b1,c1,d1]]) |
+       @"p3r1meter/dev3/g-prefix/snapshot"!([19,"B","C","C-fixture","6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c",84,0,"genesis",0,0,19,[b0,c0,d0,b1,c1,d1]]) |
+       readyB!("C","C-fixture","6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c",128,0,"genesis",0,0,19,b0,b1,c1,d1,[b0,c0,d0,b1,c1,d1]) |
+       stateB8!(head,b0,c0,d0,b1,c1,d1) |
+       ack19!(true) } else { @"p3r1meter/dev3/g-prefix/scan"!([19,"B","exhausted",[b0,c0,d0,b1,c1,d1]]) |
+       stateB8!(head,b0,c0,d0,b1,c1,d1) |
+       ack19!(true) } } |
+       gate0!(true) | for (@ok <- ack0) { if (ok) { gate1!(true) | for (@ok <- ack1) { if (ok) { gate2!(true) | for (@ok <- ack2) { if (ok) { gate3!(true) | for (@ok <- ack3) { if (ok) { gate4!(true) | for (@ok <- ack4) { if (ok) { gate5!(true) | for (@ok <- ack5) { if (ok) { gate6!(true) | for (@ok <- ack6) { if (ok) { gate7!(true) | for (@ok <- ack7) { if (ok) { gate8!(true) | for (@ok <- ack8) { if (ok) { gate9!(true) | for (@ok <- ack9) { if (ok) { gate10!(true) | for (@ok <- ack10) { if (ok) { gate11!(true) | for (@ok <- ack11) { if (ok) { gate12!(true) | for (@ok <- ack12) { if (ok) { gate13!(true) | for (@ok <- ack13) { if (ok) { gate14!(true) | for (@ok <- ack14) { if (ok) { gate15!(true) | for (@ok <- ack15) { if (ok) { gate16!(true) | for (@ok <- ack16) { if (ok) { gate17!(true) | for (@ok <- ack17) { if (ok) { gate18!(true) | for (@ok <- ack18) { if (ok) { gate19!(true) | for (@ok <- ack19) { if (ok) { @"p3r1meter/dev3/g-prefix/end"!([20,"bounded-prefix-finished"]) } else { @"p3r1meter/dev3/g-prefix/stop"!([19,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([18,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([17,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([16,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([15,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([14,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([13,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([12,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([11,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([10,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([9,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([8,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([7,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([6,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([5,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([4,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([3,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([2,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([1,"refused"]) } } } else { @"p3r1meter/dev3/g-prefix/stop"!([0,"refused"]) } } |
+  for (@profile,@domain,@tableId,@context,@targetId,@prior,@gen,@stageId,@scan,@anchorId,@provedB,@provedC,@provedD,@snapshot <- readyB & @owner,@kind,@sourceScan <- @"p3r1meter/cfl-r03/check") {
+    if (owner == "B" and kind == "acquire.check" and sourceScan == 19 and profile == "C" and domain == "C-fixture" and tableId == "6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c" and context == 84 and targetId == 0 and prior == "genesis" and gen == 0 and stageId == 0 and scan == 19 and anchorId == 0 and provedB == 10 and provedC == 11 and provedD == 12 and snapshot == [0,1,2,10,11,12]) {
+      @"p3r1meter/cfl-r03/snapshot-consumed"!([profile,domain,tableId,context,targetId,prior,gen,stageId,scan,anchorId,provedB,provedC,provedD,snapshot,"b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","5c59e26aaf0e307512fc8c5f950827163e3a9ab6a5a18e82903b491c4dc44702"]) |
+      new needed,retrySignal in {
+        needed!("556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d") |
+        // R02 physical attempt B.scan19.check0; fixed graph h84 and exact current installed theory.
+new inB,inC,inD,oldB,product,registry,checkedInput,permit,finalPermit,seal,fakeSeal,
+    leafB : CProofSlice, leafC : CProofSlice, leafD : CProofSlice,
+    machine : CProofSlice, sB : CProofSlice, sC : CProofSlice, sD : CProofSlice,
+    allTerm : CProofSlice, oneTerm : CProofSlice, manifestTerm : CProofSlice in {
+  registry!("open","b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0",133,"All","BCD", -1, 0, *seal) |
+  inB!("Ok","b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","APBy","B",134,158,provedB,1,0) | leafB!(CProofSlice:NLeaf`lf(ng(h0,B,BCD,pos,t,B0),B1,ed(B1,B0),c2(sf(B0),ed(B1,B0)))`) |
+  inC!("Ok","b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","APBy","C",159,177,provedC,1,0) | leafC!(CProofSlice:NLeaf`lf(ng(h0,C,BCD,pos,t,B0),C1,ed(C1,B0),c1(sf(B0)))`) |
+  inD!("Ok","b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","APBy","D",178,196,provedD,1,0) | leafD!(CProofSlice:NLeaf`lf(ng(h0,D,BCD,pos,t,B0),D1,ed(D1,B0),c1(sf(B0)))`) |
+  for (@stB,@scB,@ivB,@roleB,@slotB,@gB,@prB,@idB,@dB,@genB <- inB &
+       @stC,@scC,@ivC,@roleC,@slotC,@gC,@prC,@idC,@dC,@genC <- inC &
+       @stD,@scD,@ivD,@roleD,@slotD,@gD,@prD,@idD,@dD,@genD <- inD) {
+    if (scB == "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515" and ivB == "B.scan19.check0" and roleB == "APBy" and slotB == "B" and gB == 134 and genB == 0 and scC == "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515" and ivC == "B.scan19.check0" and roleC == "APBy" and slotC == "C" and gC == 159 and genC == 0 and scD == "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515" and ivD == "B.scan19.check0" and roleD == "APBy" and slotD == "D" and gD == 178 and genD == 0 and ((stB == "Ok" and prB == 158 and idB == 10 and dB == 1) or ((stB == "Refused" or stB == "Retired" or stB == "Budget" or stB == "Cancelled") and prB == -1 and idB == -1 and dB == -1)) and ((stC == "Ok" and prC == 177 and idC == 11 and dC == 1) or ((stC == "Refused" or stC == "Retired" or stC == "Budget" or stC == "Cancelled") and prC == -1 and idC == -1 and dC == -1)) and ((stD == "Ok" and prD == 196 and idD == 12 and dD == 1) or ((stD == "Refused" or stD == "Retired" or stD == "Budget" or stD == "Cancelled") and prD == -1 and idD == -1 and dD == -1))) {
+      if (stB == "Ok" and stC == "Ok" and stD == "Ok") {
+        for (@CProofSlice:NLeaf`${b}` <- leafB &
+             @CProofSlice:NLeaf`${c}` <- leafC &
+             @CProofSlice:NLeaf`${d}` <- leafD) {
+          machine!(CProofSlice:NMachine`go(ng(h0,B,ABCD,pos,t,B0),BCD,d0,d1,${b},${c},${d})`) |
+          for (@CProofSlice:NMachine`${m}` <- machine where
+               m matches (<||> <||> <||> <||> CProofSlice:NMachine`done(h0,B0,BCD,B1,C1,D1)`)) {
+            @"p3r1meter/cfl-r03/G-proof/guard"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","checked","h0","B0","BCD","B1","C1","D1"]) |
+            checkedInput!(scB,ivB,prB,prC,prD,dB,dC,dD) |
+            sB!(CProofSlice:Rec`slot(keyMember(B),r(${prB}),r(199))`) | sC!(CProofSlice:Rec`slot(keyMember(C),r(${prC}),r(198))`) | sD!(CProofSlice:Rec`slot(keyMember(D),r(${prD}),r(197))`)
+          }
+        }
+      } else { if (stB == "Refused" or stC == "Refused" or stD == "Refused") { for (@tphase,@tscope,@tinv,@tgoal,@trole,@tslot,@tproof,@tgeneration,@tseal <- registry & @required <- needed) {
+              if (required == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and tphase == "open" and tscope == "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515" and tinv == "B.scan19.check0" and
+                  tgoal == 133 and trole == "All" and tslot == "BCD" and tproof == -1 and tgeneration == 0) {
+                registry!("retired",tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) |
+                needed!(required) | @"p3r1meter/cfl-r03/G-proof/retained"!([required,tscope,tinv,"Refused"]) |
+                @"p3r1meter/cfl-r03/G-proof/terminal"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","All","BCD",133,"Refused"])
+              } else { registry!(tphase,tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) | needed!(required) | @"p3r1meter/cfl-r03/G-proof/diagnostic"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","non-ok-retirement-rejected"]) }
+            } } else { if (stB == "Retired" or stC == "Retired" or stD == "Retired") { for (@tphase,@tscope,@tinv,@tgoal,@trole,@tslot,@tproof,@tgeneration,@tseal <- registry & @required <- needed) {
+              if (required == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and tphase == "open" and tscope == "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515" and tinv == "B.scan19.check0" and
+                  tgoal == 133 and trole == "All" and tslot == "BCD" and tproof == -1 and tgeneration == 0) {
+                registry!("retired",tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) |
+                needed!(required) | @"p3r1meter/cfl-r03/G-proof/retained"!([required,tscope,tinv,"Retired"]) |
+                @"p3r1meter/cfl-r03/G-proof/terminal"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","All","BCD",133,"Retired"])
+              } else { registry!(tphase,tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) | needed!(required) | @"p3r1meter/cfl-r03/G-proof/diagnostic"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","non-ok-retirement-rejected"]) }
+            } } else { if (stB == "Budget" or stC == "Budget" or stD == "Budget") { for (@tphase,@tscope,@tinv,@tgoal,@trole,@tslot,@tproof,@tgeneration,@tseal <- registry & @required <- needed) {
+              if (required == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and tphase == "open" and tscope == "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515" and tinv == "B.scan19.check0" and
+                  tgoal == 133 and trole == "All" and tslot == "BCD" and tproof == -1 and tgeneration == 0) {
+                registry!("retired",tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) |
+                needed!(required) | @"p3r1meter/cfl-r03/G-proof/retained"!([required,tscope,tinv,"Budget"]) |
+                @"p3r1meter/cfl-r03/G-proof/terminal"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","All","BCD",133,"Budget"])
+              } else { registry!(tphase,tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) | needed!(required) | @"p3r1meter/cfl-r03/G-proof/diagnostic"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","non-ok-retirement-rejected"]) }
+            } } else { if (stB == "Cancelled" or stC == "Cancelled" or stD == "Cancelled") { for (@tphase,@tscope,@tinv,@tgoal,@trole,@tslot,@tproof,@tgeneration,@tseal <- registry & @required <- needed) {
+              if (required == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and tphase == "open" and tscope == "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515" and tinv == "B.scan19.check0" and
+                  tgoal == 133 and trole == "All" and tslot == "BCD" and tproof == -1 and tgeneration == 0) {
+                registry!("retired",tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) |
+                needed!(required) | @"p3r1meter/cfl-r03/G-proof/retained"!([required,tscope,tinv,"Cancelled"]) |
+                @"p3r1meter/cfl-r03/G-proof/terminal"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","All","BCD",133,"Cancelled"])
+              } else { registry!(tphase,tscope,tinv,tgoal,trole,tslot,tproof,tgeneration,tseal) | needed!(required) | @"p3r1meter/cfl-r03/G-proof/diagnostic"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","non-ok-retirement-rejected"]) }
+            } } else { Nil } } } } }
+    } else { @"p3r1meter/cfl-r03/G-proof/diagnostic"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","misbound-factor"]) }
+  } |
+  for (@CProofSlice:Rec`slot(keyMember(B),r(158),r(199))` <- sB &
+       @CProofSlice:Rec`slot(keyMember(C),r(177),r(198))` <- sC &
+       @CProofSlice:Rec`slot(keyMember(D),r(196),r(197))` <- sD &
+       @checkedScope,@checkedInv,@pb,@pc,@pd,@db,@dc,@dd <- checkedInput &
+       @rphase,@rscope,@rinv,@rgoal,@rrole,@rslot,@rproof,@rgeneration,@rseal <- registry) {
+    if (rphase == "open" and checkedScope == "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515" and checkedInv == "B.scan19.check0" and rscope == checkedScope and rinv == checkedInv and
+         pb == 158 and pc == 177 and pd == 196 and db == 1 and dc == 1 and dd == 1 and
+         rgeneration == 0 and rgoal == 133 and rrole == "All" and rslot == "BCD" and rproof == -1) {
+      registry!("completed",checkedScope,checkedInv,133,"All","BCD",201,0,rseal) |
+      @"p3r1meter/cfl-r03/G-proof/product-completed"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","All","BCD",133,201]) |
+      allTerm!(CProofSlice:Rec`all(r(133),r(200))`) | product!("Ok","b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","All","BCD",133,201,0,*seal)
+    } else { registry!(rphase,rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | @"p3r1meter/cfl-r03/G-proof/diagnostic"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","product-completion-rejected"]) }
+  } |
+  for (@status,@sc,@iv,@role,@slot,@g,@pr,@generation,@offeredSeal <- product &
+       @rphase,@rscope,@rinv,@rgoal,@rrole,@rslot,@rproof,@rgeneration,@rseal <- registry) {
+    if (status == "Ok" and sc == "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515" and iv == "B.scan19.check0" and role == "All" and slot == "BCD" and
+        g == 133 and pr == 201 and generation == 0 and rphase == "completed" and
+        rscope == sc and rinv == iv and rgoal == g and rrole == role and rslot == slot and
+        rproof == pr and rgeneration == generation and rseal == offeredSeal) {
+      registry!("verified",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) |
+      permit!(sc,iv,offeredSeal)
+    } else { registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | @"p3r1meter/cfl-r03/G-proof/diagnostic"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","product-rejected"]) }
+  } |
+  for (@CProofSlice:Rec`all(r(133),r(200))` <- allTerm & @sc,@iv,@cap <- permit) {
+    oneTerm!(CProofSlice:Rec`one(r(132),keyOpen(BCD),r(201))`) | manifestTerm!(CProofSlice:Rec`manifest(r(84),0,BCD,i(0),r(206),r(202),1)`) | finalPermit!(sc,iv,cap)
+  } |
+  // The required logical token is consumed ONLY on exact strict terminal,
+  // coupled to the same active registry and actual typed One/Manifest.
+  for (@CProofSlice:Rec`one(r(132),keyOpen(BCD),r(201))` <- oneTerm &
+       @CProofSlice:Rec`manifest(r(${h:Int}),${target:Int},BCD,i(${anchor:Int}),r(${tupleRef:Int}),r(${wref:Int}),${mdepth:Int})` <- manifestTerm &
+       @sc,@iv,@cap <- finalPermit &
+       @rphase,@rscope,@rinv,@rgoal,@rrole,@rslot,@rproof,@rgeneration,@rseal <- registry &
+       @job <- needed) {
+    if (job == "556311c2ccbbe1c2558e375f8dcb48d840f0ea7871e18e89bcff8b883ec3cf9d" and sc == "b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515" and iv == "B.scan19.check0" and rphase == "verified" and
+        rscope == sc and rinv == iv and rgoal == 133 and rrole == "All" and rslot == "BCD" and
+        rproof == 201 and rgeneration == 0 and rseal == cap and
+        h == 84 and target == 0 and anchor == 0 and tupleRef == 206 and wref == 202 and mdepth == 1) {
+      @"p3r1meter/cfl-r03/G-proof/observation"!([sc,h,target,"BCD",anchor,tupleRef,wref,mdepth]) |
+      @"p3r1meter/cfl-r03/G-proof/discharged"!([job,sc,iv])
+    } else { registry!("retired",rscope,rinv,rgoal,rrole,rslot,rproof,rgeneration,rseal) | needed!(job) | @"p3r1meter/cfl-r03/G-proof/retained"!([job,sc,iv,"InvalidStrict"]) | @"p3r1meter/cfl-r03/G-proof/diagnostic"!(["b63dcb6ceca53a63b594a0943e2d537c24783e51a5ad8f3e3edb924a7361c515","B.scan19.check0","strict-terminal-rejected"]) }
+  }
+}
+      }
+    } else { @"p3r1meter/cfl-r03/snapshot-rejected"!([owner,sourceScan,scan]) }
+  }
+}

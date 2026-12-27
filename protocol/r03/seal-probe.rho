@@ -1,0 +1,5 @@
+new seal,fakeSeal,same,different in {
+  same!(*seal,*seal) | different!(*seal,*fakeSeal) |
+  for (@x,@y <- same) { if (x == y) { @"p3r1meter/cfl-r02/seal-probe"!([0,true]) } else { @"p3r1meter/cfl-r02/seal-probe"!([0,false]) } } |
+  for (@x,@y <- different) { if (x == y) { @"p3r1meter/cfl-r02/seal-probe"!([1,true]) } else { @"p3r1meter/cfl-r02/seal-probe"!([1,false]) } }
+}

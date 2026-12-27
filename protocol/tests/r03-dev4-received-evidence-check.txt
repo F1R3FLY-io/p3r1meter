@@ -1,0 +1,5 @@
+g-service-positive actual [1, 13, 19, 25, 37, 50] ready W True COMM/events 7 36 total 133421 root 53ff5edcad5ed2001db30f5ae3292f9c8b4bc23f03d569081160e21e1f382809 paired steps 10
+g-service-delayed actual [1, 13, 19, 25, 37] pending W False COMM/events 0 1 total 226 root 1228eceffe1a066154ce53ede71b4176ff4f0d4b7d3418ce7d386d64564668f2 paired steps 9
+g-boundary-positive actual six acquisitions, guard/All, NO manifest; failure retained root ef2feda9c0858b447ca6b2f69eff40784464cbf1f530a45407a7fb1453373249
+budget retry actual [GuardCharge { receive: Blake2b256Hash(67c97aa36305088b66092354e9b764abc42f3b23cc76d5b8eed07239c9e02325), phlo: 11, starved: true }] [GuardCharge { receive: Blake2b256Hash(67c97aa36305088b66092354e9b764abc42f3b23cc76d5b8eed07239c9e02325), phlo: 49866, starved: false }] final root 80b7e129bbd0de3f27c236a7bd0bbb97a1aaa81c624b3b541ac754dfa84e95ca
+PASS received raw log and recorded own-replay comparison, NOT independent native execution
