@@ -1,84 +1,43 @@
-"""Bounded product admission, not the C theorem or a distributed registry.
+"""R04 external finite reference check only; not native occurrence authority.
 
-A local invocation has one active permission; validate all independent indices
-and the actual immutable proof before consuming it. An Ok label is not authority.
-The native process has its own private capability join, not this Python state.
+The exact Dev1 ProductPort registers the actual checked result object from
+independently expected children. No external label or reconstructed envelope
+can stand in for the registered result; native sealed registry is separate.
 """
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'adapters/dev1'))
-from bridge import (load_fixture, positive, combine_all, combine_one, validate_goal,
-                    bind_context, R, need)
-from reference import Reject, typed_equal
-
-@dataclass(frozen=True)
-class Product:
-    scope: object
-    invocation: str
-    role: str
-    slot: str
-    goal: object
-    proof: tuple | None
-    status: str
-
-class Admission:
-    def __init__(self, checker, expected, outer, selected, proof, one, invocation):
-        self.c=checker
-        self.goal=expected
-        self.outer=outer
-        self.selected=selected
-        self.proof=proof
-        self.one=one
-        self.invocation=invocation
-        self.active=True
-
-    def retire(self):
-        self.active=False
-
-    def admit(self, product):
-        if not self.active or product is None: return None
-        need(type(product) is Product,'product envelope')
-        need(type(product.invocation) is str and product.invocation==self.invocation,
-             'inactive invocation')
-        bind_context(self.c,product.scope)
-        validate_goal(self.c,product.goal)
-        need(product.scope==self.goal.ctx and product.goal==self.goal and
-             typed_equal(product.goal.goal(),self.goal.goal()),'product scope and goal')
-        need(type(product.role) is str and type(product.slot) is str and
-             product.role=='All' and product.slot==self.selected,'product role and slot')
-        need(type(product.status) is str and product.status in ('Ok','Refused','Retired'),'status')
-        if product.status!='Ok':
-            need(product.proof is None,'non-Ok proof')
-            return None
-        need(typed_equal(product.proof,self.proof),'exact independently expected proof reference')
-        self.c.get(product.proof,'all')
-        self.c.proof(product.proof,self.goal.goal())
-        proof=combine_one(self.c,self.outer,self.selected,product.proof,self.one)
-        self.active=False
-        return proof
+from bridge import (load_fixture, positive, R, need, ProductBinding, ProductPort)
+from reference import Reject
 
 def controls():
     c,ids=load_fixture()
-    m,results,outer,goal,children=positive(c,ids)
-    status,ref=combine_all(c,goal,children,results,R(201))
-    need(status=='Ok','actual product')
-    good=Product(goal.ctx,'new','All','BCD',goal,ref,'Ok')
-    def fresh(): return Admission(c,goal,outer,'BCD',R(201),R(202),'new')
-    def rejected(p):
-        try: fresh().admit(p)
-        except Reject: return
+    _,results,outer,goal,children=positive(c,ids)
+    binding=ProductBinding(goal.ctx,'All','BCD',goal,R(201))
+    def fresh():return ProductPort(c,binding,children)
+    def one(port,result,goal=outer,scope=goal.ctx,tag='BCD'):
+        return port.one(goal,scope,tag,result,R(202))
+    def reject(fn):
+        try:fn()
+        except Reject:return
         raise RuntimeError('bad product admitted')
-    for bad in [
-        replace(good,invocation='old'), replace(good,scope=replace(good.scope,stage=1)),
-        replace(good,proof=R(158)),replace(good,proof=None),replace(good,role='One'),
-        replace(good,slot='B'),replace(good,goal=outer),replace(good,status='Refused')]:
-        rejected(bad)
-    a=fresh();need(a.admit(good)==R(202),'actual positive')
-    need(a.admit(good) is None,'duplicate inert')
-    a=fresh();a.retire();need(a.admit(good) is None,'retired registry inert')
-    for state in ('Refused','Retired'):
-        need(fresh().admit(replace(good,status=state,proof=None)) is None,'no witness from non-Ok')
-    need(fresh().admit(None) is None,'missing pending')
-    print('PASS 14 exact product admission controls (8 rejection, 6 positive/inert/absence); external finite reference only')
-if __name__=='__main__': controls()
+    a=fresh();good=a.complete(results)
+    # Structural equality, label and even exact immutable proof not authority.
+    reject(lambda:one(a,replace(good)))
+    reject(lambda:one(fresh(),good))
+    reject(lambda:one(a,replace(good,proof=R(158))))
+    reject(lambda:one(a,replace(good,proof=None)))
+    reject(lambda:one(a,good,scope=replace(goal.ctx,stage=1)))
+    reject(lambda:one(a,good,tag='ABC'))
+    reject(lambda:one(a,good,goal=goal))
+    reject(lambda:fresh().complete((replace(results[0],role='One'),*results[1:])))
+    need(one(a,good)==('Ok',R(202)),'registered actual positive')
+    reject(lambda:one(a,good))
+    b=fresh();br=b.complete(results);b.retire();reject(lambda:one(b,br))
+    for status in ('Refused','Retired'):
+        b=fresh();r=b.complete((replace(results[0],status=status,proof=None),*results[1:]))
+        need(one(b,r)==(status,None),'non-Ok no witness')
+    need(one(fresh(),None)==('Pending',None),'missing pending')
+    print('PASS 14 strict ProductPort controls; external finite reference only')
+if __name__=='__main__':controls()

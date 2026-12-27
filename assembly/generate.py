@@ -6,8 +6,8 @@ G input arrivals. Source generator does not implement reducer or emit results.
 """
 from pathlib import Path
 import hashlib, json, sys
-from admission import load_fixture, positive, R, need
-from bridge import native_leaf
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'adapters/dev1'))
+from bridge import load_fixture, positive, R, need, native_leaf, FIXED_PROOF_REFS
 from reference import val
 
 APP=Path(__file__).resolve().parents[1]
@@ -17,7 +17,7 @@ c,ids=load_fixture()
 m,results,outer,allgoal,goals=positive(c,ids)
 shared=json.loads((APP/'tests/dev1/shared-bcd.json').read_text())
 need(shared['tableDigest']==c.digest,'exact Dev1 table')
-leaves=[native_leaf(c,x) for x in results]
+leaves=[native_leaf(c,x,g,r) for x,g,r in zip(results,goals,FIXED_PROOF_REFS)]
 need(leaves==[x['nativeLeaf'] for x in shared['leaves']],'exact typed leaf translation')
 need([val(x.proof.record) for x in results]==[158,177,196],'exact AP proof handles')
 def q(x): return json.dumps(x,separators=(',',':'))
@@ -180,18 +180,13 @@ def main():
            'duplicate-product','duplicate-B-old-invocation','retired-owner','refused','retired','missing-D',
            'wrong-product-role','wrong-product-slot','wrong-product-goal','wrong-native-path','forged-done','old-factor-on-active-slot']
     for name in names:write_case(name,program(name),checks(name))
-    # Reuse Dev2's actual source projector and native G-prefix actor, not Dev3's
-    # expected event outcomes. It is only the older R01 acquisition prefix,
-    # not the current 67/37-step driver/schedule interface.
-    sys.path.append(str(APP/'protocol/adapter'))
-    import scenario
-    for name,events in [('g-positive',scenario.events),('g-delayed',scenario.events[:-1])]:
-        complete=len(events)==6
-        extra=[{'channel':'p3r1meter/cfl/g-accepted','expect':[[x['index'],x['body']] for x in events],'indexed':True},
-               {'channel':'p3r1meter/cfl/g-status','expect':['ready' if complete else 'pending']},
-               {'channel':'p3r1meter/cfl/g-refused','expect':[]}]
-        cs=checks('positive') if complete else [spec(ch,[]) for ch in ('observation','guard','product-completed','terminal','retirement')]
-        write_case(name,scenario.build(events,program('positive')),cs+extra)
+    # The newer Dev2 scenario.py is a different one-shot diagnostic, NOT
+    # the frozen historical R01 actor. Preserve the four measured originals;
+    # never silently overwrite them via a newer generator's same function.
+    historical = {'g-positive.rho': 'a497cb06b5de1b259706f67dab008b047b5c4b9b7b4372999b538aa961db7d81', 'g-positive.json': 'f692c8e8abda9594955dd6c32aaca7deabb66fdc5fce40d9855725c5b4279f00', 'g-delayed.rho': '0feb7ab8b55194bf8918609f9889ef8c78f56ee986b904c42d40b2ec3306fd8b', 'g-delayed.json': '9b97a7ae687ef41f506ce7031589687d64c0b663bbda34a8b6bd7baa5a8c0c08'}
+    for name, expected in historical.items():
+        need(hashlib.sha256((DEST/name).read_bytes()).hexdigest()==expected,
+             'frozen historical G specimen changed: '+name)
     for row in (APP/'tests/dev1/native-cases.tsv').read_text().splitlines():
         n,w,_=row.split('\t')
         exp=[n,'h0','B0','BCD','B1','C1','D1'] if w=='Holds' else None
@@ -199,5 +194,5 @@ def main():
             {'install':'CProofSlice','path':'../../theories/CProofSlice.theory','observation':PREFIX+'install','expect':'accepted'},
             {'path':f'../../tests/dev1/rho/{n}.rho','observation':'p3r1meter-dev1-proof-observed','expect':exp,'min_guard_records':1}]}
         (DEST/('dev1-'+n+'.json')).write_text(json.dumps(d,indent=2)+'\n')
-    print(f'{len(names)+2} assembled source candidates plus 12 exact Dev1 probe manifests; expected-only, native runner required')
+    print(f'{len(names)} regenerated proof cases, 12 exact Dev1 manifests; 4 frozen historical G files verified, not regenerated')
 if __name__=='__main__': main()
