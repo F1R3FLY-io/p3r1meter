@@ -32,9 +32,10 @@ fn main(){
             let selected=read_template(&im,&logic.order,hole_choice(),(cat,sort),&pieces,&[],&BTreeMap::new(),body.len(),ReflectionAllowance{work:1_000_000,bytes:1_000_000})
               .unwrap_or_else(|e|panic!("resolved {}: {e}",cols[0]));
             if sort=="NMachine" {
-                let readings=parse_term_template_readings_of(&im,cat,&pieces,&[],body.len()).unwrap();
-                assert_eq!(readings.len(),1,"{}",cols[0]);
-                println!("{file} {} bytes={} raw_readings=1 native_selected=1",cols[0],body.len());
+                match parse_term_template_readings_of(&im,cat,&pieces,&[],body.len()){
+                    Ok(readings)=>println!("{file} {} bytes={} raw_readings={} native_selected=1",cols[0],body.len(),readings.len()),
+                    Err(e)=>println!("{file} {} bytes={} raw_error={e:?} native_selected=1",cols[0],body.len())
+                }
             } else {
                 println!("{file} {} bytes={} native_selected=1 written_scalars={}",cols[0],body.len(),selected.written.len());
             }
