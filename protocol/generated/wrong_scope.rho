@@ -1,0 +1,80 @@
+// Generated specialization of the checked BCD CFL application.
+// Private input/result channels. An externally checked AP leaf is not a native DDL proof.
+new inB,inC,inD, owner, needed, productReady, witnessReady, maxReady,
+    leafB : CProofSlice, leafC : CProofSlice, leafD : CProofSlice,
+    sB : CProofSlice, sC : CProofSlice, sD : CProofSlice,
+    allTerm : CProofSlice, oneTerm : CProofSlice, manifestTerm : CProofSlice,
+    claim : CProofSlice in {
+  needed!("33e79cdbecd95dc6fcf1fb08543f8645e47a25306ec64f6c23f112c0a4600974") |
+  inB!("ok","33e79cdbecd95dc6fcf1fb08543f8645e47a25306ec64f6c23f112c0a4600974","APBy:B","B",134,158,10,1) |
+  leafB!(CProofSlice:Rec`apby(r(134),i(10),r(157))`) |
+  inC!("ok","other-invocation","APBy:C","C",159,177,11,1) |
+  leafC!(CProofSlice:Rec`apby(r(159),i(11),r(176))`) |
+  inD!("ok","33e79cdbecd95dc6fcf1fb08543f8645e47a25306ec64f6c23f112c0a4600974","APBy:D","D",178,196,12,1) |
+  leafD!(CProofSlice:Rec`apby(r(178),i(12),r(195))`) |
+  claim!(CProofSlice:Rec`goal(r(84),B,ABCD,pos,t,r(131))`) |
+  owner!(0) |
+  // Terminal combineAll: exactly one consuming result per role, same caller scope/goal/slot.
+  // Missing remains pending; unavailable/invalid never becomes signed W.
+  for (@stB,@scB,@roleB,@slB,@goalB,@prB,@idB,@depB <- inB &
+       @stC,@scC,@roleC,@slC,@goalC,@prC,@idC,@depC <- inC &
+       @stD,@scD,@roleD,@slD,@goalD,@prD,@idD,@depD <- inD) {
+    if (scB == "33e79cdbecd95dc6fcf1fb08543f8645e47a25306ec64f6c23f112c0a4600974" && roleB == "APBy:B" && slB == "B" && goalB == 134 &&
+        scC == "33e79cdbecd95dc6fcf1fb08543f8645e47a25306ec64f6c23f112c0a4600974" && roleC == "APBy:C" && slC == "C" && goalC == 159 &&
+        scD == "33e79cdbecd95dc6fcf1fb08543f8645e47a25306ec64f6c23f112c0a4600974" && roleD == "APBy:D" && slD == "D" && goalD == 178 &&
+        ((stB == "ok" && prB == 158 && idB == 10 && depB == 1) || ((stB == "refused" || stB == "retired") && prB == -1 && idB == -1 && depB == -1)) && ((stC == "ok" && prC == 177 && idC == 11 && depC == 1) || ((stC == "refused" || stC == "retired") && prC == -1 && idC == -1 && depC == -1)) && ((stD == "ok" && prD == 196 && idD == 12 && depD == 1) || ((stD == "refused" || stD == "retired") && prD == -1 && idD == -1 && depD == -1))) {
+      if (stB == "ok" && stC == "ok" && stD == "ok") {
+        // Native typed, guarded, consuming join; D must satisfy exact independent expected term.
+        for (@CProofSlice:Rec`${b}` <- leafB &
+             @CProofSlice:Rec`${c}` <- leafC &
+             @CProofSlice:Rec`${d}` <- leafD where d matches (CProofSlice:Rec`apby(r(178),i(12),r(195))`)) {
+          if (CProofSlice:Rec`${b}` == CProofSlice:Rec`apby(r(134),i(10),r(157))` && CProofSlice:Rec`${c}` == CProofSlice:Rec`apby(r(159),i(11),r(176))` && CProofSlice:Rec`${d}` == CProofSlice:Rec`apby(r(178),i(12),r(195))`) {
+            sD!(CProofSlice:Rec`slot(3,r(${prD}),r(197))`) | sC!(CProofSlice:Rec`slot(2,r(${prC}),r(198))`) | sB!(CProofSlice:Rec`slot(1,r(${prB}),r(199))`) |
+            productReady!(depB,depC,depD)
+          } else { @"p3r1meter/cfl/terminal"!("invalid-factor") }
+        }
+      } else {
+        if (stB == "retired" || stC == "retired" || stD == "retired") { @"p3r1meter/cfl/terminal"!("retired") }
+        else { if (stB == "refused" || stC == "refused" || stD == "refused") { @"p3r1meter/cfl/terminal"!("refused") }
+               else { @"p3r1meter/cfl/terminal"!("invalid-status") } }
+      }
+    } else { @"p3r1meter/cfl/terminal"!("misbound-result") }
+  } |
+  // All introduction: exact ordered three slot bodies, then the product record.
+  for (@CProofSlice:Rec`slot(1,r(158),r(199))` <- sB &
+       @CProofSlice:Rec`slot(2,r(177),r(198))` <- sC &
+       @CProofSlice:Rec`slot(3,r(196),r(197))` <- sD &
+       @db,@dc,@dd <- productReady) {
+    allTerm!(CProofSlice:Rec`all(r(133),r(200))`) | witnessReady!(db,dc,dd)
+  } |
+  // One introduction is gated by independent outer expected W(h,min J,I;+t,...).
+  for (@CProofSlice:Rec`all(r(133),r(200))` <- allTerm &
+       @CProofSlice:Rec`${og}` <- claim &
+       @dB,@dC,@dD <- witnessReady &
+       @generation <- owner) {
+    if (generation == 0) {
+      if (CProofSlice:Rec`${og}` == CProofSlice:Rec`goal(r(84),B,ABCD,pos,t,r(131))`) {
+        oneTerm!(CProofSlice:Rec`one(r(132),0,r(201))`) |
+        // Strict later is independent of AP (reflexive AP is legal). Max is computed in CFL.
+        if (dB > 0 && dC > 0 && dD > 0) {
+          if (dB >= dC && dB >= dD) { maxReady!(dB) }
+          else { if (dC >= dD) { maxReady!(dC) } else { maxReady!(dD) } }
+        } else { @"p3r1meter/cfl/terminal"!("not-strict") }
+      } else { @"p3r1meter/cfl/terminal"!("wrong-outer-goal") }
+    } else { @"p3r1meter/cfl/terminal"!("retired-owner") }
+  } |
+  for (@computed <- maxReady) {
+    if (computed == 1) { manifestTerm!(CProofSlice:Rec`manifest(r(84),0,BCD,i(0),r(206),r(202),${computed})`) }
+    else { @"p3r1meter/cfl/terminal"!("wrong-M") }
+  } |
+  // Checked terminal extraction consumes the actual assembled One and Manifest, and discharges
+  // required work only at this accepted milestone. Proof observation is NOT a consensus decision.
+  for (@CProofSlice:Rec`one(r(132),0,r(201))` <- oneTerm &
+       @CProofSlice:Rec`manifest(r(${h:Int}),${target:Int},BCD,i(${anchor:Int}),r(${tupleRef:Int}),r(${wref:Int}),${mdepth:Int})` <- manifestTerm &
+       @requiredScope <- needed) {
+    if (requiredScope == "33e79cdbecd95dc6fcf1fb08543f8645e47a25306ec64f6c23f112c0a4600974" && h == 84 && target == 0 &&
+        anchor == 0 && tupleRef == 206 && wref == 202 && mdepth == 1) {
+      @"p3r1meter/cfl/observation"!([requiredScope,h,target,"BCD",anchor,tupleRef,wref,mdepth])
+    } else { needed!(requiredScope) | @"p3r1meter/cfl/terminal"!("bad-manifest") }
+  }
+}
