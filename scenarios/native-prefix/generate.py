@@ -127,9 +127,13 @@ def gen_program(steps,table,shared):
             # Fixed six-body domain and strict BCD at target 0: no strict
             # BCD tuple if any actual depth-1 approver absent. Not generic D/K.
             snapshot=native_list(SLOTS)
-            bound=emit("snapshot",str(i),q(a),q(TABLE),"84","0",q("genesis"),"0",snapshot)
+            # Scope is the independently bound fixed fixture, not a signature or
+            # dynamic proof invocation. Scan occurrence is the actual serviced
+            # source step; the runner still supplies actual run/reduction ID.
+            scope_fields=[q("C"),q(shared["scope"]["domain"]),q(TABLE),"84","0",q("genesis"),"0","0",str(i)]
+            bound=emit("snapshot",str(i),q(a),*scope_fields,snapshot)
             complete=combine([emit("scan",str(i),q(a),q("checking"),snapshot),bound,
-                              send("readyB",q(TABLE),"84","0",q("genesis"),"0","b0","b1","c1","d1",snapshot),stateput(after),send(ack,"true")])
+                              send("readyB",*scope_fields,"b0","b1","c1","d1",snapshot),stateput(after),send(ack,"true")])
             exhausted=combine([emit("scan",str(i),q(a),q("exhausted"),snapshot),stateput(after),send(ack,"true")])
             worker=f"for (_ <- {gate} & {statebind}) {{ {emit('work',str(i),q(a),q('acquire.scan'),'head')} | if ({all_six}) {{ {complete} }} else {{ {exhausted} }} }}"
             # Expected independently for the two fixed schedules, never
@@ -137,7 +141,7 @@ def gen_program(steps,table,shared):
             complete_expected=step.get("until")=="checking"
             expected_view=[0,1,2,10,11,12 if complete_expected else -1]
             exp("work",[i,a,"acquire.scan",1]);exp("scan",[i,a,"checking" if complete_expected else "exhausted",expected_view])
-            if complete_expected:exp("snapshot",[i,a,TABLE,84,0,"genesis",0,expected_view])
+            if complete_expected:exp("snapshot",[i,a,"C",shared["scope"]["domain"],TABLE,84,0,"genesis",0,0,i,expected_view])
         else:raise ValueError("outside first G/A prefix: "+str(step))
         workers.append(worker)
     # Acknowledgements gate boundary release; only checked native workers send ack.
@@ -215,7 +219,10 @@ def main():
         item["historical_symbolic_body_sha256"]=h
     mapping={"source_assembly":ASSEMBLY,"generation_root":head,"fixture_sha256":FIXTURE_SHA,"shared_sha256":SHARED_SHA,"table_digest":TABLE,
              "identity_note":"native fixed body IDs and distinct record refs; R01 hashes are symbolic source aliases, not crypto/native IDs",
-             "body_map":table,"context":84,"expected_goal":132,"support_tuple_ref":206,"leaves":[158,177,196],"All":201,"One":202,"Manifest":207}
+             "body_map":table,"fixture_scope":shared["scope"],"context":84,"stage":0,"expected_goal":132,"expected_product_goal":133,
+             "support_tuple_ref":206,"leaves":[158,177,196],"All":201,"One":202,"Manifest":207,
+             "readyB_fields":["profile","domain","table_digest","context","target","prior","generation","stage","scan_source_step","anchor","B1","C1","D1","snapshot_body_ids"],
+             "readyB_note":"actual scope/scan occurrence is fixed finite fixture; later proof invocation/active role/slot and raw runtime execution ID must be independently bound by receiving actor"}
     (out/"binding.json").write_text(json.dumps(mapping,indent=2)+"\n")
     # Negative early Wake uses exactly the same native worker generation; only
     # its independent expectation changes. No payload or negative proof.

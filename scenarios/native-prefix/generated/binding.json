@@ -73,8 +73,25 @@
       "historical_symbolic_body_sha256": "c0673942065986b871dd137ec953d7bd34ed62f9e867cd25701acd2e8420d8f6"
     }
   },
+  "fixture_scope": {
+    "dictionary": "finite-id-v1",
+    "domain": "C-fixture",
+    "frame": "I=ABCD;Q=5",
+    "generation": 0,
+    "invocation": "check-0",
+    "observer": "fixture",
+    "prior": "genesis",
+    "profile": "C",
+    "rules": "AX-C01-R02/COM-02",
+    "run": "BCD-demo",
+    "target": 0,
+    "theory": "CProofSlice-R02",
+    "valuation": "fixture-v1"
+  },
   "context": 84,
+  "stage": 0,
   "expected_goal": 132,
+  "expected_product_goal": 133,
   "support_tuple_ref": 206,
   "leaves": [
     158,
@@ -83,5 +100,22 @@
   ],
   "All": 201,
   "One": 202,
-  "Manifest": 207
+  "Manifest": 207,
+  "readyB_fields": [
+    "profile",
+    "domain",
+    "table_digest",
+    "context",
+    "target",
+    "prior",
+    "generation",
+    "stage",
+    "scan_source_step",
+    "anchor",
+    "B1",
+    "C1",
+    "D1",
+    "snapshot_body_ids"
+  ],
+  "readyB_note": "actual scope/scan occurrence is fixed finite fixture; later proof invocation/active role/slot and raw runtime execution ID must be independently bound by receiving actor"
 }

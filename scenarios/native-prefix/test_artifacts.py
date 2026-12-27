@@ -23,6 +23,8 @@ class Controls(unittest.TestCase):
         self.assertEqual(len(d["arrive"]),12);self.assertEqual(len(d["accept"]),12)
         self.assertEqual(d["scan"],[[17,"B","exhausted",[0,1,2,10,11,-1]],[19,"B","checking",[0,1,2,10,11,12]]])
         self.assertEqual(d["snapshot"][0][-1],[0,1,2,10,11,12]);self.assertFalse(d["refused"])
+        self.assertEqual(d["snapshot"][0][2:4],["C","C-fixture"])
+        self.assertEqual(d["snapshot"][0][5:-1],[84,0,"genesis",0,0,19])
     def test_delayed_features(self):
         d=specs("g-actual-prefix-delayed")
         self.assertEqual(len(d["create"]),6);self.assertEqual(len(d["send"]),18)
