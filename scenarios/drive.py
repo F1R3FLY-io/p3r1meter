@@ -32,7 +32,7 @@ class Bridge:
             self.buf+=chunk;need(len(self.buf)<=8*1024*1024,"adapter response exceeded 8 MiB")
         line,self.buf=self.buf.split(b"\n",1)
         response=json.loads(line)
-        need(type(response) is dict and response.get("request_id")==req["request_id"] and response.get("status")=="ok","adapter response mismatch/refusal")
+        need(type(response) is dict and response.get("request_id")==req["request_id"],"adapter response identity mismatch")
         return response
     def close(self):
         if self.p.poll() is None:
@@ -95,10 +95,10 @@ def resolve(step,events):
         need(step["cap"]>=0,"negative cap")
     return step
 
-def run(scenario,command,out,timeout):
+def run(scenario,command,out,timeout,stop_after=None):
     # Exclusive output dir prevents accidental overwrite/merging runs.
     out.mkdir(parents=True,exist_ok=False)
-    run_id=str(uuid.uuid4());events=[];requests=0;bridge=None;start=time.monotonic()
+    run_id=str(uuid.uuid4());events=[];requests=0;bridge=None;start=time.monotonic();completed=0
     receipt=dict(run_id=run_id,scenario=scenario["name"],schedule_sha256=digest(scenario),
                  verdict="NOT_RUN_NATIVE",note="no validation of source/authentication/trace completeness by driver")
     status=1
@@ -109,6 +109,7 @@ def run(scenario,command,out,timeout):
             transcript.write(json.dumps({"request":request})+"\n");transcript.flush()
             reply=bridge.exchange(request)
             transcript.write(json.dumps({"response":reply})+"\n");transcript.flush()
+            need(reply.get("status")=="ok",f"adapter refusal at {op}: {reply.get('error', 'unspecified')}")
             return reply
         try:
             bridge=Bridge(command,timeout,stderr)
@@ -117,24 +118,30 @@ def run(scenario,command,out,timeout):
             begin=call("start",scenario=scenario["name"],identities=scenario["identities"],
                        silent_fixture_identities=scenario["silent_fixture_identities"],boundary_policy=scenario["boundary_policy"])
             need(begin.get("events")==[],"start must establish fresh empty observation capture")
-            for step in scenario["steps"]:
+            for step in scenario["steps"][:stop_after]:
                 actual=resolve(step,events)
                 reply=call("input",input=actual)
                 es=reply["events"];need(type(es) is list,"missing event collection")
                 events.extend(es)
-                step_check(actual,es)
-            end=call("finish")
-            need(end.get("events")==[],"unexpected unbound events at capture end")
-            need(end.get("quiesced") is True and end.get("capture_complete") is True,"adapter not claiming completed bounded observation window")
-            receipt["checks"]=validate(events,scenario["name"],run_id)
-            need(all(e["native"]["mapping_revision"]==hello["mapping_revision"] for e in events),"mapping revision mismatch")
-            receipt["verdict"]="PASS_STRUCTURAL_OBSERVATIONS_ONLY"
-            status=0
+                step_check(actual,es);completed+=1
+                need(all(e["native"]["mapping_revision"]==hello["mapping_revision"] for e in es),"mapping revision mismatch")
+            if stop_after is not None:
+                receipt["verdict"]="CAPTURED_PREFIX_ONLY"
+                receipt["note"]="actual adapter responses captured for selected prefix; no finish, full structural verdict, adequacy or consensus claim"
+                status=0
+            else:
+                end=call("finish")
+                need(end.get("events")==[],"unexpected unbound events at capture end")
+                need(end.get("quiesced") is True and end.get("capture_complete") is True,"adapter not claiming completed bounded observation window")
+                receipt["checks"]=validate(events,scenario["name"],run_id)
+                need(all(e["native"]["mapping_revision"]==hello["mapping_revision"] for e in events),"mapping revision mismatch")
+                receipt["verdict"]="PASS_STRUCTURAL_OBSERVATIONS_ONLY"
+                status=0
         except (OSError,KeyError,TypeError,ValueError,IndexError,AttributeError) as ex:
             receipt["error"]=f"{type(ex).__name__}: {ex}"
         finally:
             if bridge is not None:bridge.close()
-            receipt.update(events_captured=len(events),requests=requests,elapsed_seconds=round(time.monotonic()-start,6))
+            receipt.update(events_captured=len(events),requests=requests,completed_inputs=completed,requested_prefix=stop_after,elapsed_seconds=round(time.monotonic()-start,6))
             (out/"events.json").write_text(json.dumps(events,indent=2)+"\n")
             (out/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     print(json.dumps(receipt,indent=2));return status
@@ -144,6 +151,7 @@ def main():
     p.add_argument("scenario",choices=("bounded-BCD","delayed-no-S"))
     p.add_argument("--out",type=Path)
     p.add_argument("--timeout",type=float,default=30)
+    p.add_argument("--stop-after",type=int,help="capture a strict input prefix only; never claim finish/full pass")
     p.add_argument("--adapter",nargs=argparse.REMAINDER,help="explicit local native adapter command and arguments (last option)")
     args=p.parse_args()
     s=json.loads((HERE/"schedules"/(args.scenario+".json")).read_text())
@@ -151,5 +159,6 @@ def main():
         print(json.dumps({"verdict":"NOT_RUN_NATIVE","reason":"native app adapter required","scenario":args.scenario,"input_steps":len(s["steps"])}))
         return 2
     if args.out is None or not 0<args.timeout<=300:p.error("--out (new directory) and timeout 0..300 required")
-    return run(s,args.adapter,args.out,args.timeout)
+    if args.stop_after is not None and not 0<args.stop_after<len(s["steps"]):p.error("--stop-after requires a strict positive prefix")
+    return run(s,args.adapter,args.out,args.timeout,args.stop_after)
 if __name__=="__main__":sys.exit(main())

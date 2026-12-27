@@ -49,15 +49,19 @@ def fixture(root):
             table[a+str(depth)]=dict(body=body,author=a,depth=depth,parents=auth["parents"],record=matches[0],raw=f["records"][str(matches[0])])
     return table,s
 
-def gen_program(steps,table,shared):
+def gen_program(steps,table,shared,external_run=None):
     # Each local state token is linear and private. Its next channel is assigned
     # by the finite worker unroll, but fields arise exclusively in native steps.
     # Distinct A capability, never scheduled (silent fixture).
     names={"silentA","readyB"}
+    external=external_run is not None
+    prefix=f"p3r1meter/dev3/actor/{external_run}/" if external else PREFIX
     state={a:0 for a in "BCD"}
     workers=[]; expected={}
+    def emit(ch,*args):return f'@"{prefix}{ch}"!({native_list(args)})'
     def nm(x):names.add(x);return x
-    def exp(ch,arr):expected.setdefault(ch,[]).append(arr)
+    def exp(ch,arr):
+        if not external:expected.setdefault(ch,[]).append(arr)
     def channel(a,depth,b):return nm(f"queue{a}{depth}{b}")
     for a in "BCD":
         for d in (0,1):
@@ -80,9 +84,27 @@ def gen_program(steps,table,shared):
     all_roots="b0 == 0 and c0 == 1 and d0 == 2"
     all_six=all_roots+" and b1 == 10 and c1 == 11 and d1 == 12"
     for a in "BCD":workers.append(send(nm(f"state{a}0"),*("-1" for _ in VARS)))
+    if external:
+        # Read-only synthetic observation capability descriptors; native
+        # session resolves the actual Par, never injects to these queues.
+        # Actor A has a private no-service capability, no sends.
+        workers.append(send("silentA",q("A")))
+        for a in PEERS:
+            sc=["C",shared["scope"]["domain"],"lab-shard-C","genesis",0,
+                shared["scope"]["prior"],0,external_run+"/"+a+"/graph","graph"]
+            workers.append(emit("scope/"+a,*map(q,sc)))
+        for a in "BCD":
+            for d in (0,1):
+                for dest in PEERS:
+                    if a!=dest:
+                        ch=channel(a,d,dest)
+                        workers.append(f'@"{prefix}cap/{ch}"!(*{ch})')
+        workers.append(f'@"{prefix}cap/readyB"!(*readyB)')
+        workers.append(f'@"{prefix}cap/silentA"!(*silentA)')
+
     for i,step in enumerate(steps):
         # Only grant/release order is specified here, not G records or outcomes.
-        gate=nm(f"gate{i}");ack=nm(f"ack{i}")
+        gate=f'@"{prefix}grant/{i}"' if external else nm(f"gate{i}");ack=f'@"{prefix}ack/{i}"' if external else nm(f"ack{i}")
         kind=step["kind"];a=step.get("actor",step.get("dest"))
         need(a in "BCD","unsupported recipient")
         before,after=nextstate(a); statebind=mkbind(VARS,before)
@@ -99,8 +121,8 @@ def gen_program(steps,table,shared):
                 if dest==a:continue
                 # Native sender constructs package from actual admitted roots;
                 # no expected-result payload from the orchestration.
-                actions.extend([send(channel(a,depth,dest),str(item["body"]),q(a),str(depth),par,str(item["record"]),cl),
-                    emit("send",str(10*i+PEERS.index(dest)),q(a),q(dest),body,cl)])
+                actions.append(send(channel(a,depth,dest),str(item["body"]),q(a),str(depth),par,str(item["record"]),cl))
+                if not external:actions.append(emit("send",str(10*i+PEERS.index(dest)),q(a),q(dest),body,cl))
                 exp("send",[10*i+PEERS.index(dest),a,dest,body_value(item),closure_value(item)])
             actions.append(send(ack,"true"))
             worker=f"for (_ <- {gate} & {statebind}) {{ if ({guard}) {{ {combine(actions)} }} else {{ {deny} }} }}"
@@ -138,24 +160,31 @@ def gen_program(steps,table,shared):
             worker=f"for (_ <- {gate} & {statebind}) {{ {emit('work',str(i),q(a),q('acquire.scan'),'head')} | if ({all_six}) {{ {complete} }} else {{ {exhausted} }} }}"
             # Expected independently for the two fixed schedules, never
             # passed into the source or interpreted as actual observation.
-            complete_expected=step.get("until")=="checking"
-            expected_view=[0,1,2,10,11,12 if complete_expected else -1]
-            exp("work",[i,a,"acquire.scan",1]);exp("scan",[i,a,"checking" if complete_expected else "exhausted",expected_view])
-            if complete_expected:exp("snapshot",[i,a,"C",shared["scope"]["domain"],TABLE,84,0,"genesis",0,0,i,expected_view])
+            if not external:
+                complete_expected=step.get("until")=="checking"
+                expected_view=[0,1,2,10,11,12 if complete_expected else -1]
+                exp("work",[i,a,"acquire.scan",1]);exp("scan",[i,a,"checking" if complete_expected else "exhausted",expected_view])
+                if complete_expected:exp("snapshot",[i,a,"C",shared["scope"]["domain"],TABLE,84,0,"genesis",0,0,i,expected_view])
         else:raise ValueError("outside first G/A prefix: "+str(step))
         workers.append(worker)
+    if external:
+        for a in "BCD":
+            for i in range(state[a]+1):
+                ch=f"state{a}{i}"
+                workers.append(f'@"{prefix}cap/{ch}"!(*{ch})')
     # Acknowledgements gate boundary release; only checked native workers send ack.
     # Stopping on refusal is an experimental scheduler policy, not a C abort.
-    tail=emit("end",str(len(steps)),q("bounded-prefix-finished"))
-    for i in reversed(range(len(steps))):
-        tail=f"gate{i}!(true) | for (@ok <- ack{i}) {{ if (ok) {{ {tail} }} else {{ {emit('stop',str(i),q('refused'))} }} }}"
-    workers.append(tail)
+    if not external:
+        tail=emit("end",str(len(steps)),q("bounded-prefix-finished"))
+        for i in reversed(range(len(steps))):
+            tail=f"gate{i}!(true) | for (@ok <- ack{i}) {{ if (ok) {{ {tail} }} else {{ {emit('stop',str(i),q('refused'))} }} }}"
+        workers.append(tail)
     exp("end",[len(steps),"bounded-prefix-finished"])
     # readyB has no consumer in this probe; no proof/commit claimed.
-    source="// Dev3 R02 finite actual G / scan candidate; one-shot continuation unroll.\nnew "+",".join(sorted(names))+" in {\n  "+combine(workers)+"\n}\n"
+    source=("// Dev3 R03 external grants; no closed controller.\nnew " if external else "// Dev3 R02 finite actual G / scan candidate; one-shot continuation unroll.\nnew ")+",".join(sorted(names))+" in {\n  "+combine(workers)+"\n}\n"
     channels=["work","create","send","arrive","accept","scan","snapshot","refused","stop","end"]
     specs=[dict(channel=PREFIX+ch,expect=sorted(expected.get(ch,[]),key=lambda vals:vals[0]),indexed=True) for ch in channels]
-    return source,specs
+    return source,([] if external else specs)
 
 def probe(variant):
     """Minimize Dev4 G stalled trampoline: three repeated state/ack transitions.
