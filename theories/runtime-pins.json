@@ -1,0 +1,12 @@
+{
+  "rust": "1.97.0",
+  "node": {
+    "repo": "https://github.com/F1R3FLY-io/f1r3node-rust",
+    "commit": "946db6b7bd119a928300b1bce529093d4afa5234",
+    "tree": "5450d0e17e7c39b7d4aa02cec7eb6af813eaab11",
+    "cargoLockSha256": "805ff5ed333f3b6f1c4a4d09c7dcff023cc78dd5cc7c74adbe982dedc26b0de5"
+  },
+  "mettail": {"repo":"https://github.com/F1R3FLY-io/mettail-rust","commit":"8617ef98311f49623bdb90a261fc4bb7668c216a","docsCommit":"e754e9a71c5bc9ae91ce12375f8d07424401f3b4"},
+  "rholangRust": "360a286142421d349504fdedce0f2d5d8e78391f",
+  "applicationBase": "a542794677169a1ed1576bf36f2aaa96de5d57dc"
+}

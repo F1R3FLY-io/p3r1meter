@@ -1,0 +1,15 @@
+[package]
+name = "p3r1meter-dev1-mettail-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mettail-elab = { git = "https://github.com/F1R3FLY-io/mettail-rust", rev = "8617ef98311f49623bdb90a261fc4bb7668c216a" }
+mettail-grammar-core = { git = "https://github.com/F1R3FLY-io/mettail-rust", rev = "8617ef98311f49623bdb90a261fc4bb7668c216a" }
+mettail-lalr = { git = "https://github.com/F1R3FLY-io/mettail-rust", rev = "8617ef98311f49623bdb90a261fc4bb7668c216a" }
+mettail-lalr-driver = { git = "https://github.com/F1R3FLY-io/mettail-rust", rev = "8617ef98311f49623bdb90a261fc4bb7668c216a" }
+mettail-oslf-image = { git = "https://github.com/F1R3FLY-io/mettail-rust", rev = "8617ef98311f49623bdb90a261fc4bb7668c216a" }
+
+[profile.dev]
+debug = 0

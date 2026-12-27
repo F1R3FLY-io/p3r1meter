@@ -1,0 +1,72 @@
+{
+  "scope": {
+    "dictionary": "finite-id-v1",
+    "domain": "C-fixture",
+    "frame": "I=ABCD;Q=5",
+    "generation": 0,
+    "invocation": "check-0",
+    "observer": "fixture",
+    "prior": "genesis",
+    "profile": "C",
+    "rules": "AX-C01-R02/COM-02",
+    "run": "BCD-demo",
+    "target": 0,
+    "theory": "CProofSlice-R02",
+    "valuation": "fixture-v1"
+  },
+  "tableDigest": "6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c",
+  "stage": 0,
+  "context": 84,
+  "anchor": 0,
+  "tuple": [
+    10,
+    11,
+    12
+  ],
+  "tag": "BCD",
+  "target": 0,
+  "M": 1,
+  "witness": 202,
+  "manifest": 207,
+  "leaves": [
+    {
+      "author": "B",
+      "open": "BCD",
+      "sign": "pos",
+      "threshold": "t",
+      "formula": 129,
+      "role": "APBy",
+      "slot": "B",
+      "proof": 158,
+      "body": 10,
+      "nativeLeaf": "lf(ng(h0,B,BCD,pos,t,B0),B1,ed(B1,B0),c2(sf(B0),ed(B1,B0)))"
+    },
+    {
+      "author": "C",
+      "open": "BCD",
+      "sign": "pos",
+      "threshold": "t",
+      "formula": 129,
+      "role": "APBy",
+      "slot": "C",
+      "proof": 177,
+      "body": 11,
+      "nativeLeaf": "lf(ng(h0,C,BCD,pos,t,B0),C1,ed(C1,B0),c1(sf(B0)))"
+    },
+    {
+      "author": "D",
+      "open": "BCD",
+      "sign": "pos",
+      "threshold": "t",
+      "formula": 129,
+      "role": "APBy",
+      "slot": "D",
+      "proof": 196,
+      "body": 12,
+      "nativeLeaf": "lf(ng(h0,D,BCD,pos,t,B0),D1,ed(D1,B0),c1(sf(B0)))"
+    }
+  ],
+  "all": 201,
+  "one": 202,
+  "nativeStart": "go(ng(h0,B,ABCD,pos,t,B0),BCD,d0,d1,lf(ng(h0,B,BCD,pos,t,B0),B1,ed(B1,B0),c2(sf(B0),ed(B1,B0))),lf(ng(h0,C,BCD,pos,t,B0),C1,ed(C1,B0),c1(sf(B0))),lf(ng(h0,D,BCD,pos,t,B0),D1,ed(D1,B0),c1(sf(B0))))"
+}

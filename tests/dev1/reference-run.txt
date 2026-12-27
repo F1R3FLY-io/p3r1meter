@@ -1,0 +1,26 @@
+Accepted 104 including 96 K judgment controls; rejected 21
+REJECT missing author factor : exact ordered factors
+REJECT duplicate author factor : exact ordered factors
+REJECT wrong coalition tag : proof judgment index
+REJECT wrong context : proof judgment index
+REJECT opposite sign : proof judgment index
+REJECT incomplete closure : exact closure
+REJECT reflexive not strict : strict later
+REJECT negative Co omitted open : exact ordered factors
+REJECT cyclic record : reference cycle
+REJECT missing authentication : independent auth fixture
+REJECT old witness cast as child : Co conclusion index
+REJECT wrong M : computed M
+REJECT false positive constant : constant threshold
+REJECT negative AP missing candidate : exact negative AP candidate product
+REJECT fork replaced by wrong absence : absence index
+REJECT missing dependency not negative : dangling ref
+REJECT independent wrong expected claim : independent expected manifest binding
+REJECT open-dependent row : COM-02 row key
+REJECT missing row : incomplete pointwise family
+REJECT bool target alias : scope
+REJECT bool depth alias : independent auth fixture
+records 1113 max term UTF-8 bytes 45
+fixture SHA256 cdd98709819f68ccb852faaac81754fbf3ebf30b6ffe10b05c65fb8fe7106917
+canonical table SHA256 (research identity) 6bde446a0123039afe5b32ff9272764c0a646659c985265c820580cb11050a5c
+manifest, W, child, child W, reduced reflexive W IDs 207 202 269 268 330
