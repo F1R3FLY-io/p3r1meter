@@ -32,7 +32,10 @@ use std::{collections::HashMap, fs, path::Path, sync::Arc};
 const ALICE: [u8; 65] = [4; 65];
 const PHLO: i64 = 100_000_000;
 const FUND: u64 = 1_000_000_000;
+// Explicit finite laboratory ceiling, not production funding or a runtime override.
+const MAX_LAB_FUND: u64 = 20_000_000_000;
 struct LabFunding {
+    wallet_funds: u64,
     guard_funds: u64,
     all_wallets: bool,
 }
@@ -44,7 +47,7 @@ impl Funding for LabFunding {
         if self.all_wallets || matches!(wallet, WalletOwner::Unforgeable(_)) {
             self.guard_funds
         } else {
-            FUND
+            self.wallet_funds
         }
     }
 }
@@ -72,9 +75,10 @@ async fn prepare(
     runtime: &RhoRuntimeImpl,
     seed: u8,
     replay: bool,
+    wallet_funds: u64,
     guard_funds: u64,
     all_wallets: bool,
-) {
+) -> Arc<MembraneMeter> {
     runtime
         .set_deploy_data(DeployData {
             timestamp: 1,
@@ -85,18 +89,22 @@ async fn prepare(
             phlo_limit: PHLO as u64,
         })
         .await;
-    runtime.set_funding(Some(if replay {
+    let meter = if replay {
         MembraneMeter::replay(Arc::new(LabFunding {
+            wallet_funds,
             guard_funds,
             all_wallets,
         }))
     } else {
         MembraneMeter::play(Arc::new(LabFunding {
+            wallet_funds,
             guard_funds,
             all_wallets,
         }))
-    }));
+    };
+    runtime.set_funding(Some(meter.clone()));
     runtime.cost.charge_storage_left_in_space();
+    meter
 }
 fn ground(p: &Par) -> Value {
     if let Some(xs) = RhoList::unapply(p) {
@@ -263,10 +271,14 @@ async fn run(dir: &Path, scenario: Value) {
                 "observation channel must be fresh: {ch}"
             );
         }
-        let guard_funds = step["guard_funds"].as_u64().unwrap_or(FUND);
-        assert!(guard_funds <= FUND, "bounded lab guard funding");
+        let wallet_funds = step["lab_wallet_funds"].as_u64().or_else(|| scenario["lab_wallet_funds"].as_u64()).unwrap_or(FUND);
+        assert!(wallet_funds <= MAX_LAB_FUND, "bounded lab wallet funding");
+        let guard_funds = step["guard_funds"].as_u64().unwrap_or(wallet_funds);
+        assert!(guard_funds <= MAX_LAB_FUND, "bounded lab guard funding");
         let all_wallets = step["all_wallet_funds"].as_bool().unwrap_or(false);
-        prepare(&play, seed, false, guard_funds, all_wallets).await;
+        let meter = prepare(&play, seed, false, wallet_funds, guard_funds, all_wallets).await;
+        let deployer_wallet = WalletOwner::from_deployer_id(&ALICE).expect("lab deployer wallet");
+        let deployer_available_before = meter.available(&deployer_wallet);
         let result = play
             .evaluate(&source, initial(), env(), rand(seed))
             .await
@@ -323,10 +335,10 @@ async fn run(dir: &Path, scenario: Value) {
             "source_bytes":source.len(),"input_bytes":body.len(),"observed":shown,
             "pre_root":hex(&prev.bytes()),"post_root":hex(&root.bytes()),"comm_count":comms,
             "log_count":log.len(),"cost":result.cost.value,"ledger_booked":booked,
-            "guard_funds":guard_funds,"all_wallet_funds":all_wallets,"guard_charges":format!("{guards:?}"),"actual_log":format!("{log:?}")})
+            "lab_wallet_funds":wallet_funds,"deployer_available_before":deployer_available_before,"deployer_available_after":meter.available(&deployer_wallet),"guard_funds":guard_funds,"all_wallet_funds":all_wallets,"guard_charges":format!("{guards:?}"),"actual_log":format!("{log:?}")})
         );
         assert!(result.errors.is_empty(), "play errors: {:?}", result.errors);
-        prepare(&follower, seed, true, guard_funds, all_wallets).await;
+        let replay_meter = prepare(&follower, seed, true, wallet_funds, guard_funds, all_wallets).await;
         let replayed = replay_charged(&mut follower, log, &source, initial(), env(), rand(seed))
             .await
             .expect("replay evaluates");
@@ -355,7 +367,7 @@ async fn run(dir: &Path, scenario: Value) {
         );
         println!(
             "{}",
-            json!({"step":idx+1,"replay":"same root, observations, total phlo; recorded events consumed","root":hex(&rroot.bytes()),"observed":rshown,"cost":replayed.cost.value,"ledger_booked":rbooked})
+            json!({"step":idx+1,"replay":"same root, observations, total phlo; recorded events consumed","root":hex(&rroot.bytes()),"observed":rshown,"cost":replayed.cost.value,"ledger_booked":rbooked,"deployer_available_after":replay_meter.available(&deployer_wallet)})
         );
         if let Some(n) = step["min_comms"].as_u64() {
             assert!(comms as u64 >= n, "COMM count");
