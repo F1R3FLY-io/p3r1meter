@@ -1,0 +1,17 @@
+positive R02 strict caller True
+reflexive R02 strict caller False
+wrong_p R02 strict caller True
+wrong_O R02 strict caller True
+wrong_slot R02 strict caller True
+wrong_scope R02 strict caller True
+refused R02 strict caller True
+retired R02 strict caller True
+missing_D R02 strict caller True
+duplicate_missing_C R02 strict caller True
+duplicate_full R02 strict caller True
+stale_owner R02 strict caller True
+false_guard R02 strict caller True
+wrong_factor_goal R02 strict caller True
+positive table_records 122 record_body_bytes_sum 1983 max_record_body_bytes 42 written_templates 29 max_written_template_bytes 104 rho_source_bytes 5807 native_filled_bytes NOT RUN
+reflexive table_records 104 record_body_bytes_sum 1732 max_record_body_bytes 43 written_templates 29 max_written_template_bytes 104 rho_source_bytes 5807 native_filled_bytes NOT RUN
+14 actual DAG -> R02 checks, including genuine reflexive and two off-index W; native NOT RUN

@@ -1,0 +1,121 @@
+// Test-only runner for Dev 4 or IR, not node production code.
+// Apply ONLY to authorized disposable pinned runtime copy, as rholang/tests/p3r1meter_cfl.rs.
+// This fixture has not been compiled or executed by Dev 2.
+#![cfg(feature = "f1r3lang-ddl")]
+use crypto::rust::hash::blake2b512_random::Blake2b512Random;
+use models::rhoapi::Par;
+use prost::Message;
+use rholang::rust::interpreter::{
+    accounting::costs::Cost,
+    rho_runtime::{RhoRuntime, RhoRuntimeImpl},
+    rho_type::{RhoBoolean, RhoList, RhoNumber, RhoString, RhoTuple2},
+    test_utils::resources::{create_runtimes, replay_charged},
+};
+use rspace_plus_plus::rspace::{
+    shared::{in_mem_store_manager::InMemoryStoreManager, key_value_store_manager::KeyValueStoreManager},
+    trace::event::{Event, IOEvent},
+};
+use serde_json::{json, Value};
+use std::{collections::HashMap, fs, path::PathBuf};
+
+async fn data_at(runtime: &RhoRuntimeImpl, ch: &str) -> Vec<Par> {
+    runtime
+        .get_data(&RhoString::create_par(ch.to_string()))
+        .await
+        .into_iter()
+        .flat_map(|datum| datum.a.pars)
+        .collect()
+}
+
+fn value(p: &Par) -> Value {
+    if let Some(xs) = RhoList::unapply(p) {
+        return Value::Array(xs.iter().map(value).collect());
+    }
+    if let Some(s) = RhoString::unapply(p) {
+        return json!(s);
+    }
+    if let Some(i) = RhoNumber::unapply(p) {
+        return json!(i);
+    }
+    if let Some(b) = RhoBoolean::unapply(p) {
+        return json!(b);
+    }
+    panic!("expected ground observation, got {p:?}");
+}
+
+const PREFIX: &str = "p3r1meter/cfl/";
+async fn observe(play: &RhoRuntimeImpl, replay: &RhoRuntimeImpl, label: &str, wanted: Vec<Value>, sort: bool) {
+    let ch = format!("{PREFIX}{label}");
+    let p = data_at(play, &ch).await;
+    let r = data_at(replay, &ch).await;
+    let mut observed: Vec<Value> = p.iter().map(value).collect();
+    let mut reproduced: Vec<Value> = r.iter().map(value).collect();
+    // RSpace storage enumeration is not a scheduler log. Sort only these indexed acquisition observations.
+    if sort {
+        observed.sort_by_key(|v| v[0].as_i64().unwrap());
+        reproduced.sort_by_key(|v| v[0].as_i64().unwrap());
+    }
+    let byte_sizes: Vec<_> = p.iter().map(Message::encoded_len).collect();
+    println!("NATIVE {label} {observed:?}, actual ground Par encoded lengths={byte_sizes:?}");
+    assert_eq!(observed, wanted, "{label} independently specified observation");
+    assert_eq!(observed, reproduced, "{label} own-log replay");
+}
+
+fn optional(v: &Value) -> Vec<Value> {
+    if v.is_null() { vec![] } else { vec![v.clone()] }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn p3r1meter_cfl_slice_replay() {
+    let dir = PathBuf::from(std::env::var("P3R1METER_CFL_GENERATED").expect("absolute protocol/generated path"));
+    let expected: Value = serde_json::from_str(&fs::read_to_string(dir.join("expected.json")).unwrap()).unwrap();
+    let install = fs::read_to_string(dir.join("install.rho")).unwrap();
+    // Focus one or all; an explicit unknown case fails.
+    let selected = std::env::var("P3R1METER_CASE").ok();
+    if let Some(ref s) = selected { assert!(expected.get(s).is_some()); }
+    for (name, spec) in expected.as_object().unwrap() {
+        if selected.as_deref().is_some_and(|s| s != name) { continue; }
+        let mut stores = InMemoryStoreManager::new();
+        let stores = stores.r_space_stores().await.unwrap();
+        let (mut play, mut replay, _) = create_runtimes(stores, false, &mut Vec::new()).await;
+        play.set_seal_records(true);
+        replay.set_seal_records(true);
+        let source = fs::read_to_string(dir.join(format!("{name}.rho"))).unwrap();
+        for (idx, term) in [&install,&source].into_iter().enumerate() {
+            let rng = Blake2b512Random::create_from_bytes(&[71, idx as u8]);
+            let p = play.evaluate(term, Cost::create(100_000_000, "app play".to_string()), HashMap::new(), rng.clone()).await.expect("native evaluate");
+            let log = play.take_event_log().await;
+            println!("{name} step={idx}, source_bytes={}, log_count={}, cost={}, errors={:?}", term.len(), log.len(), p.cost.value, p.errors);
+            for (n, event) in log.iter().enumerate() {
+                match event {
+                    Event::IoEvent(IOEvent::Produce(x)) => println!("{name} {idx} {n}: produce guard charges {:?}", x.guard_charges),
+                    Event::IoEvent(IOEvent::Consume(x)) => println!("{name} {idx} {n}: consume guard charges {:?}", x.guard_charges),
+                    _ => println!("{name} {idx} {n}: {event:?}"),
+                }
+            }
+            let r = replay_charged(&mut replay, log, term, Cost::create(100_000_000, "app replay".to_string()), HashMap::new(), rng).await.expect("replay own native log");
+            replay.check_replay_data().await.expect("fully consume recorded events");
+            replay.take_event_log().await;
+            assert_eq!(p.cost.value, r.cost.value, "{name} step {idx}: replay charges");
+            assert_eq!(p.errors.iter().map(ToString::to_string).collect::<Vec<_>>(),r.errors.iter().map(ToString::to_string).collect::<Vec<_>>(),"{name} step {idx}: errors");
+            assert!(p.errors.is_empty(), "{name} step {idx}: actual native refusal {:?}",p.errors);
+            if idx==0 {
+                let a = data_at(&play, "p3r1meter/cfl/install").await;
+                assert_eq!(a.len(),1,"actual install ack");
+                let (ok,_) = RhoTuple2::unapply(&a[0]).expect("install ack tuple");
+                assert_eq!(RhoBoolean::unapply(&ok),Some(true),"actual DDL install");
+                assert_eq!(a,data_at(&replay,"p3r1meter/cfl/install").await);
+            }
+        }
+        observe(&play,&replay,"observation",optional(&spec["observation"]),false).await;
+        observe(&play,&replay,"terminal",optional(&spec["terminal"]),false).await;
+        observe(&play,&replay,"reachback",if spec["reachback"] == json!(true) {vec![json!(true)]} else {vec![]},false).await;
+        observe(&play,&replay,"g-status",optional(&spec["g_status"]),false).await;
+        observe(&play,&replay,"g-accepted",spec["g_accepted"].as_array().cloned().unwrap_or_default(),true).await;
+        observe(&play,&replay,"g-refused",vec![],false).await;
+        let play_root=play.create_checkpoint().await.root;
+        let replay_root=replay.create_checkpoint().await.root;
+        println!("{name} roots: play={play_root:?}, replay={replay_root:?}");
+        assert_eq!(play_root,replay_root,"{name}: own recorded root");
+    }
+}

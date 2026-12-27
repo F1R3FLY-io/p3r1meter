@@ -1,0 +1,76 @@
+Module CComponents {
+ Theory DGraph() {
+  Types { Author; Ref; Id; Rec; }
+  Exports { Author; Ref; Id; Rec; }
+  Terms {
+    DCtorA .  |- "A" : Author;
+    DCtorB .  |- "B" : Author;
+    DCtorC .  |- "C" : Author;
+    DCtorD .  |- "D" : Author;
+    DCtorR . x0:Int |- "r(" x0 ")" : Ref;
+    DCtorI . x0:Int |- "i(" x0 ")" : Id;
+    DCtorNil .  |- "nil" : Rec;
+    DCtorItem . x0:Int, x1:Ref |- "item(" x0 "," x1 ")" : Rec;
+    DCtorLink . x0:Ref, x1:Ref |- "link(" x0 "," x1 ")" : Rec;
+    DCtorSlot . x0:Int, x1:Ref, x2:Ref |- "slot(" x0 "," x1 "," x2 ")" : Rec;
+    DCtorBody . x0:Id, x1:Author, x2:Int, x3:Ref, x4:Int |- "body(" x0 "," x1 "," x2 "," x3 "," x4 ")" : Rec;
+    DCtorAuth . x0:Id, x1:Int |- "auth(" x0 "," x1 ")" : Rec;
+    DCtorView . x0:Ref, x1:Ref |- "view(" x0 "," x1 ")" : Rec;
+    DCtorCtx . x0:Int, x1:Ref, x2:Int |- "ctx(" x0 "," x1 "," x2 ")" : Rec;
+    DCtorCl . x0:Ref, x1:Id, x2:Ref |- "cl(" x0 "," x1 "," x2 ")" : Rec;
+    DCtorPath . x0:Ref, x1:Id, x2:Id, x3:Ref |- "path(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+    DCtorCmpL . x0:Ref, x1:Id, x2:Id, x3:Ref |- "cmpL(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+    DCtorCmpR . x0:Ref, x1:Id, x2:Id, x3:Ref |- "cmpR(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+    DCtorAbs . x0:Ref, x1:Id, x2:Id, x3:Ref |- "abs(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+    DCtorFork . x0:Ref, x1:Id, x2:Id, x3:Ref, x4:Ref |- "fork(" x0 "," x1 "," x2 "," x3 "," x4 ")" : Rec;
+    DCtorAp . x0:Ref, x1:Id, x2:Id, x3:Ref, x4:Ref, x5:Ref |- "ap(" x0 "," x1 "," x2 "," x3 "," x4 "," x5 ")" : Rec;
+    DCtorApAbsent . x0:Ref, x1:Id, x2:Id, x3:Ref |- "apAbsent(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+    DCtorApFork . x0:Ref, x1:Id, x2:Id, x3:Ref, x4:Ref |- "apFork(" x0 "," x1 "," x2 "," x3 "," x4 ")" : Rec;
+  }
+ }
+ Theory KProof(d:DGraph) {
+  d
+  Types { Open; Sign; Val; }
+  Exports { Open; Sign; Val; }
+  Terms {
+    KCtorABC .  |- "ABC" : Open;
+    KCtorABD .  |- "ABD" : Open;
+    KCtorACD .  |- "ACD" : Open;
+    KCtorBCD .  |- "BCD" : Open;
+    KCtorABCD .  |- "ABCD" : Open;
+    KCtorPos .  |- "pos" : Sign;
+    KCtorNeg .  |- "neg" : Sign;
+    KCtorF .  |- "f" : Val;
+    KCtorB .  |- "b" : Val;
+    KCtorT .  |- "t" : Val;
+    KCtorConstant . x0:Val |- "constant(" x0 ")" : Rec;
+    KCtorAtom . x0:Int |- "atom(" x0 ")" : Rec;
+    KCtorApAtom . x0:Id |- "apAtom(" x0 ")" : Rec;
+    KCtorNotF . x0:Ref |- "notF(" x0 ")" : Rec;
+    KCtorBoxF . x0:Ref |- "boxF(" x0 ")" : Rec;
+    KCtorDiaF . x0:Ref |- "diaF(" x0 ")" : Rec;
+    KCtorAllF . x0:Ref |- "allF(" x0 ")" : Rec;
+    KCtorExF . x0:Ref |- "exF(" x0 ")" : Rec;
+    KCtorAndF . x0:Ref, x1:Ref |- "andF(" x0 "," x1 ")" : Rec;
+    KCtorOrF . x0:Ref, x1:Ref |- "orF(" x0 "," x1 ")" : Rec;
+    KCtorGoal . x0:Ref, x1:Author, x2:Open, x3:Sign, x4:Val, x5:Ref |- "goal(" x0 "," x1 "," x2 "," x3 "," x4 "," x5 ")" : Rec;
+    KCtorUnit . x0:Ref |- "unit(" x0 ")" : Rec;
+    KCtorRow . x0:Ref, x1:Int |- "row(" x0 "," x1 ")" : Rec;
+    KCtorApby . x0:Ref, x1:Id, x2:Ref |- "apby(" x0 "," x1 "," x2 ")" : Rec;
+    KCtorApbyn . x0:Ref, x1:Ref |- "apbyn(" x0 "," x1 ")" : Rec;
+    KCtorWrap . x0:Ref, x1:Ref |- "wrap(" x0 "," x1 ")" : Rec;
+    KCtorAll . x0:Ref, x1:Ref |- "all(" x0 "," x1 ")" : Rec;
+    KCtorOne . x0:Ref, x1:Int, x2:Ref |- "one(" x0 "," x1 "," x2 ")" : Rec;
+    KCtorWeak . x0:Ref, x1:Ref |- "weak(" x0 "," x1 ")" : Rec;
+  }
+ }
+ Theory CPolicy(k:KProof) {
+  k
+  Terms {
+    CCtorManifest . x0:Ref, x1:Int, x2:Open, x3:Id, x4:Ref, x5:Ref, x6:Int |- "manifest(" x0 "," x1 "," x2 "," x3 "," x4 "," x5 "," x6 ")" : Rec;
+    CCtorChild . x0:Ref, x1:Ref, x2:Id, x3:Ref |- "child(" x0 "," x1 "," x2 "," x3 ")" : Rec;
+  }
+ }
+ Theory Complete() { CPolicy(KProof(DGraph())) }
+ theory Complete()
+}
